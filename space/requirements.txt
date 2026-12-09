@@ -1,0 +1,10 @@
+# torch is deliberately NOT pinned. The ZeroGPU image ships 2.13.0+cu130
+# (measured on this Space); an earlier version of this file pinned 2.8.0, which
+# would replace a CUDA-enabled wheel with one that cannot see the card.
+# gradio is not listed either: README's sdk_version owns it.
+spaces
+transformers==5.16.1
+accelerate
+safetensors
+numpy
+huggingface_hub>=0.34.0

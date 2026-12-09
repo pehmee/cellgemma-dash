@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 pehmee -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perturbation Lab — CellGemma Atlas</title>
+<style>
+  :root {
+    --bg: #05070a; --panel: #0a0e15; --ink: #f2ede4; --dim: #8b93a7; --faint: #222a38;
+    --up: #ff9a5a; --down: #5ab6ff; --accent: #8e93ff; --line: rgba(242,237,228,0.1);
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink);
+    font: 400 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--dim); }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .mono { font-family: ui-monospace, monospace; }
+
+  .top {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 16px 26px; border-bottom: 1px solid var(--line);
+  }
+  .top .mark { font: 900 14px/1 "Arial Black", Arial, sans-serif; }
+  .top .spacer { flex: 1 1 auto; }
+  .status {
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--dim); border: 1px solid var(--faint); border-radius: 999px; padding: 6px 11px;
+  }
+  .status.ready { color: #6ee7a8; border-color: rgba(110,231,168,0.35); }
+  .status.busy { color: var(--accent); border-color: rgba(142,147,255,0.4); }
+  .status.err { color: var(--up); border-color: rgba(255,154,90,0.4); }
+
+  .shell { display: grid; grid-template-columns: 330px 1fr; min-height: calc(100vh - 57px); }
+  @media (max-width: 920px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel { border-right: 1px solid var(--line); padding: 22px 22px 40px; background: var(--panel); }
+  .panel h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+              font-family: ui-monospace, monospace; font-weight: 600; margin-bottom: 14px; }
+  .field { margin-bottom: 16px; }
+  .field > label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+  select, input[type=text] {
+    width: 100%; background: #0f141d; color: var(--ink); border: 1px solid var(--faint);
+    border-radius: 7px; padding: 9px 11px; font: 400 14px/1.3 ui-monospace, monospace;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--accent); }
+  select option:disabled { color: #4a5262; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button {
+    flex: 1 1 auto; font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--dim); background: transparent;
+    border: 1px solid var(--faint); border-radius: 7px; padding: 9px 8px; cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .run {
+    width: 100%; margin-top: 8px; padding: 13px; cursor: pointer;
+    font: 700 13px/1 ui-monospace, monospace; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--bg); background: var(--ink); border: 0; border-radius: 8px;
+  }
+  .run:disabled { opacity: 0.4; cursor: default; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 10px; }
+  .hint code { color: var(--ink); }
+  .presets { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .presets button {
+    text-align: left; cursor: pointer; background: transparent; color: var(--dim);
+    border: 1px solid var(--faint); border-radius: 7px; padding: 9px 11px; font-size: 12.5px;
+  }
+  .presets button:hover { color: var(--ink); border-color: var(--dim); }
+  .presets b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
+
+  .stage { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  #field { display: block; width: 100%; flex: 1 1 auto; min-height: 460px; cursor: crosshair; }
+  .legend {
+    position: absolute; left: 20px; top: 16px; display: flex; gap: 16px; align-items: center;
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.05em; color: var(--dim);
+    pointer-events: none;
+  }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px;
+              vertical-align: -1px; }
+  .tip {
+    position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+    background: rgba(5,7,10,0.94); border: 1px solid var(--faint); border-radius: 7px;
+    padding: 8px 10px; font: 400 12px/1.45 ui-monospace, monospace; white-space: nowrap;
+    transform: translate(12px, -50%); z-index: 5;
+  }
+  .tip b { color: var(--ink); font-size: 13px; }
+  .tip .lfc.up { color: var(--up); } .tip .lfc.down { color: var(--down); }
+
+  .results { border-top: 1px solid var(--line); padding: 20px 26px 44px; }
+  .meta { display: flex; gap: 22px; flex-wrap: wrap; color: var(--dim); font-size: 12.5px;
+          font-family: ui-monospace, monospace; margin-bottom: 20px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 600 10.5px/1 ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  td.num, th.num { text-align: right; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  td.g { font-family: ui-monospace, monospace; font-size: 12px; color: var(--dim); }
+  td.g .u { color: var(--up); } td.g .d { color: var(--down); }
+  .dir { display: inline-block; width: 70px; height: 7px; background: var(--faint); border-radius: 4px;
+         position: relative; vertical-align: middle; }
+  .dir span { position: absolute; top: 0; height: 7px; border-radius: 4px; }
+  .empty { color: var(--dim); font-style: italic; }
+  .warnbox { border-left: 2px solid var(--up); padding-left: 16px; color: var(--dim); font-size: 13.5px;
+             margin-top: 22px; max-width: 76ch; }
+  .warnbox b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="mark">PERTURBATION LAB</span>
+  <a href="index.html">&larr; the atlas</a>
+  <span class="spacer"></span>
+  <span class="status" id="status">CHECKING…</span>
+</div>
+
+<div class="shell">
+  <div class="panel">
+    <h2>Perturbation</h2>
+
+    <div class="field">
+      <label for="ds">Baseline cells</label>
+      <select id="ds"></select>
+      <div class="hint" id="dshint"></div>
+    </div>
+
+    <div class="field">
+      <label>Kind</label>
+      <div class="seg" id="kind">
+        <button type="button" data-k="crispr" aria-pressed="true">CRISPR</button>
+        <button type="button" data-k="drug" aria-pressed="false">Drug</button>
+      </div>
+    </div>
+
+    <div class="field" id="f-genes">
+      <label for="genes">Gene(s) to knock down <span class="mono" style="color:var(--dim)">comma-separated</span></label>
+      <input type="text" id="genes" value="MYC" spellcheck="false">
+    </div>
+
+    <div class="field" id="f-drug" hidden>
+      <label for="drug">Drug name</label>
+      <input type="text" id="drug" value="Panobinostat" spellcheck="false">
+      <label for="smiles" style="margin-top:10px">SMILES</label>
+      <input type="text" id="smiles" value="CC1=CC2=C(C=C1)NC=C2CCNCC3=CC=C(C=C3)/C=C/C(=O)NO" spellcheck="false">
+      <label for="conc" style="margin-top:10px">Concentration</label>
+      <input type="text" id="conc" value="0.5 uM" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label for="cell">Baseline cell index</label>
+      <input type="text" id="cell" value="0" spellcheck="false">
+    </div>
+
+    <button class="run" id="run">Run prediction</button>
+    <p class="hint" id="runhint">First run loads ~14 GB of weights into VRAM.</p>
+
+    <h2 style="margin-top:28px">Try these</h2>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="field" role="img" aria-label="The gene atlas, with the genes a perturbation moves lit up"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--up)"></i>up</span>
+      <span><i style="background:var(--down)"></i>down</span>
+      <span><i style="background:#2b3444"></i>not moved</span>
+      <span id="counts"></span>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+</div>
+
+<div class="results" id="results" hidden>
+  <div class="meta" id="meta"></div>
+  <table>
+    <thead>
+      <tr>
+        <th>Transcriptional programme</th>
+        <th class="num">Touched</th>
+        <th class="num">Mean LFC</th>
+        <th>Direction</th>
+        <th>Strongest members</th>
+      </tr>
+    </thead>
+    <tbody id="progs"></tbody>
+  </table>
+  <div class="warnbox" id="warn"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var API = location.origin;
+  var S = { atlas: null, pred: null, hover: -1 };
+
+  function b64(b) { var s = atob(b), o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) { o[i] = s.charCodeAt(i); } return o; }
+  function i16(b) { var y = b64(b); return new Int16Array(y.buffer, y.byteOffset, y.byteLength / 2); }
+  function el(id) { return document.getElementById(id); }
+  function setStatus(txt, cls) { var s = el('status'); s.textContent = txt; s.className = 'status ' + (cls || ''); }
+
+  // ---------------- canvas ----------------
+  var cv = el('field'), ctx = cv.getContext('2d');
+  var base = document.createElement('canvas'), bctx = base.getContext('2d');
+  var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, side = 0, xy = null;
+
+  function measure() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, cv.clientWidth); H = Math.max(360, cv.clientHeight);
+    cv.width = base.width = Math.round(W * dpr);
+    cv.height = base.height = Math.round(H * dpr);
+    side = Math.min(W * 0.9, H * 0.9);
+    cx = W / 2; cy = H / 2;
+  }
+  function px(i) { return cx + (xy[i * 2] / 32767) * side / 2; }
+  function py(i) { return cy - (xy[i * 2 + 1] / 32767) * side / 2; }
+
+  // The unmoved field is identical between runs, so it is painted once into an
+  // offscreen canvas; only the few hundred moved genes are redrawn per frame.
+  function paintBase() {
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.clearRect(0, 0, W, H);
+    bctx.fillStyle = 'rgba(96,110,135,0.5)';
+    var n = S.atlas.n;
+    for (var i = 0; i < n; i++) { bctx.fillRect(px(i) - 0.6, py(i) - 0.6, 1.2, 1.2); }
+  }
+
+  // Per-point colour would mean a fillStyle change per point, which is slow, so
+  // moved genes are bucketed by log fold change and each bucket drawn in one pass.
+  var BUCKETS = 12;
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(base, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!S.pred) { return; }
+    var moved = S.pred.atlas.moved, max = 0, k;
+    for (k = 0; k < moved.length; k++) { max = Math.max(max, Math.abs(moved[k].lfc)); }
+    max = max || 1;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var b = 0; b < BUCKETS; b++) {
+      var lo = b / BUCKETS, hi = (b + 1) / BUCKETS;
+      var any = false;
+      for (var dir = 0; dir < 2; dir++) {
+        ctx.beginPath(); any = false;
+        for (k = 0; k < moved.length; k++) {
+          var m = moved[k], t = Math.abs(m.lfc) / max;
+          if (t < lo || t >= hi) { continue; }
+          if ((m.lfc > 0 ? 0 : 1) !== dir) { continue; }
+          var r = 1.3 + t * 3.4, i = m.i;
+          ctx.moveTo(px(i) + r, py(i));
+          ctx.arc(px(i), py(i), r, 0, 6.2832);
+          any = true;
+        }
+        if (any) {
+          var a = (0.3 + 0.65 * ((lo + hi) / 2)).toFixed(3);
+          ctx.fillStyle = dir === 0 ? 'rgba(255,154,90,' + a + ')' : 'rgba(90,182,255,' + a + ')';
+          ctx.fill();
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    if (S.hover >= 0) {
+      var h = moved[S.hover];
+      ctx.strokeStyle = '#f2ede4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(px(h.i), py(h.i), 8, 0, 6.2832); ctx.stroke();
+    }
+  }
+
+  cv.addEventListener('pointermove', function (ev) {
+    if (!S.pred) { return; }
+    var r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    var moved = S.pred.atlas.moved, best = -1, bd = 14 * 14;
+    for (var k = 0; k < moved.length; k++) {
+      var dx = px(moved[k].i) - mx, dy = py(moved[k].i) - my, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = k; }
+    }
+    if (best !== S.hover) { S.hover = best; render(); }
+    var tip = el('tip');
+    if (best >= 0) {
+      var m = moved[best];
+      tip.innerHTML = '<b>' + m.gene + '</b> <span class="lfc ' + (m.lfc > 0 ? 'up' : 'down') + '">' +
+                      (m.lfc > 0 ? '+' : '') + m.lfc.toFixed(3) + '</span>';
+      tip.style.left = px(m.i) + 'px'; tip.style.top = py(m.i) + 'px'; tip.style.opacity = '1';
+    } else { tip.style.opacity = '0'; }
+  });
+  cv.addEventListener('pointerleave', function () {
+    el('tip').style.opacity = '0'; if (S.hover !== -1) { S.hover = -1; render(); }
+  });
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (!S.atlas) { return; } measure(); paintBase(); render(); }, 180);
+  });
+
+  // ---------------- data ----------------
+  fetch('data/atlas.json').then(function (r) { return r.json(); }).then(function (D) {
+    xy = i16(D.xy2_i16);
+    S.atlas = { n: D.n_genes, symbols: D.symbols };
+    measure(); paintBase(); render();
+    el('counts').textContent = D.n_genes.toLocaleString('en-US') + ' genes';
+  });
+
+  fetch(API + '/api/datasets').then(function (r) { return r.json(); }).then(function (d) {
+    var sel = el('ds');
+    d.datasets.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x.id;
+      o.textContent = x.name + (x.runnable ? '  (' + x.cells + ' cells)' : '  — no baseline cells');
+      o.disabled = !x.runnable;
+      o.dataset.kind = x.kind; o.dataset.note = x.note;
+      sel.appendChild(o);
+    });
+    sel.value = 'k562';
+    syncDataset();
+    sel.addEventListener('change', syncDataset);
+    return fetch(API + '/api/status').then(function (r) { return r.json(); }).then(function (s) {
+      setStatus(s.state === 'ready' ? 'MODEL LOADED' : 'IDLE · ' + s.gpu_name.replace('NVIDIA GeForce ', ''),
+                s.state === 'ready' ? 'ready' : '');
+    });
+  }).catch(function () { setStatus('API OFFLINE', 'err'); });
+
+  function syncDataset() {
+    var o = el('ds').selectedOptions[0];
+    el('dshint').textContent = o ? o.dataset.note : '';
+    setKind(o && o.dataset.kind === 'drug' ? 'drug' : 'crispr');
+  }
+
+  function setKind(k) {
+    [].forEach.call(el('kind').children, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false');
+    });
+    el('f-genes').hidden = k !== 'crispr';
+    el('f-drug').hidden = k !== 'drug';
+  }
+  [].forEach.call(el('kind').children, function (b) {
+    b.addEventListener('click', function () { setKind(b.dataset.k); });
+  });
+
+  var PRESETS = [
+    { t: 'MYC knockdown, K562', s: 'collapses the nucleolar programme and pushes the cells erythroid',
+      ds: 'k562', kind: 'crispr', genes: 'MYC' },
+    { t: 'TP53 knockdown, K562', s: 'comes back looking like MYC — these two are not told apart',
+      ds: 'k562', kind: 'crispr', genes: 'TP53' },
+    { t: 'HSPA5 knockdown, K562', s: 'should provoke the unfolded protein response',
+      ds: 'k562', kind: 'crispr', genes: 'HSPA5' },
+    { t: 'Panobinostat, Tahoe', s: 'pan-HDAC inhibitor, 0.5 uM',
+      ds: 'tahoe', kind: 'drug', drug: 'Panobinostat',
+      smiles: 'CC1=CC2=C(C=C1)NC=C2CCNCC3=CC=C(C=C3)/C=C/C(=O)NO', conc: '0.5 uM' }
+  ];
+  el('presets').innerHTML = PRESETS.map(function (p, i) {
+    return '<button type="button" data-i="' + i + '"><b>' + p.t + '</b>' + p.s + '</button>';
+  }).join('');
+  el('presets').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) { return; }
+    var p = PRESETS[+b.dataset.i];
+    el('ds').value = p.ds; syncDataset(); setKind(p.kind);
+    if (p.genes) { el('genes').value = p.genes; }
+    if (p.drug) { el('drug').value = p.drug; el('smiles').value = p.smiles; el('conc').value = p.conc; }
+    run();
+  });
+
+  // ---------------- run ----------------
+  el('run').addEventListener('click', run);
+
+  function run() {
+    var kind = el('kind').querySelector('[aria-pressed=true]').dataset.k;
+    var body = {
+      dataset: el('ds').value, kind: kind,
+      cell_idx: parseInt(el('cell').value, 10) || 0,
+      max_new_tokens: 700, seed: 11
+    };
+    if (kind === 'crispr') {
+      body.genes = el('genes').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!body.genes.length) { setStatus('NEED A GENE', 'err'); return; }
+    } else {
+      body.drug_name = el('drug').value; body.smiles = el('smiles').value; body.concentration = el('conc').value;
+    }
+    el('run').disabled = true;
+    setStatus('RUNNING ON GPU…', 'busy');
+    el('runhint').textContent = 'Generating the differential-expression list. ~45 s on an RTX 5090.';
+    var t0 = performance.now();
+
+    fetch(API + '/api/predict', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) { throw new Error(j.detail || ('HTTP ' + r.status)); } return j; });
+    }).then(function (d) {
+      S.pred = d; S.hover = -1; render(); show(d);
+      setStatus('READY', 'ready');
+      el('runhint').textContent = 'Took ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s end to end.';
+    }).catch(function (e) {
+      setStatus('FAILED', 'err');
+      el('runhint').textContent = String(e.message);
+    }).then(function () { el('run').disabled = false; });
+  }
+
+  function show(d) {
+    el('results').hidden = false;
+    var a = d.atlas;
+    el('meta').innerHTML = [
+      ['perturbation', d.perturbation_text.split('\n')[0].slice(0, 54)],
+      ['genes up', d.n_up_unique], ['genes down', d.n_down_unique],
+      ['placed on atlas', a.n_moved_total],
+      ['prompt', d.prompt_tokens + ' tok'],
+      ['generation', d.generate_seconds + ' s']
+    ].map(function (p) { return p[0] + ' <b>' + p[1] + '</b>'; }).join('');
+
+    var rows = d.programs || [];
+    el('progs').innerHTML = rows.length ? rows.map(function (p) {
+      var w = Math.min(1, Math.abs(p.mean_lfc) / 0.6) * 35;
+      var bar = '<span class="dir"><span style="' +
+        (p.mean_lfc > 0 ? 'left:35px;background:var(--up)' : 'right:35px;background:var(--down)') +
+        ';width:' + w.toFixed(1) + 'px"></span></span>';
+      return '<tr><td><b>' + p.program + '</b><div style="color:var(--dim);font-size:12px">' +
+        p.note + '</div></td>' +
+        '<td class="num">' + p.n_moved + '/' + p.program_size + '</td>' +
+        '<td class="num">' + (p.mean_lfc > 0 ? '+' : '') + p.mean_lfc.toFixed(3) + '</td>' +
+        '<td>' + bar + ' <span class="mono" style="font-size:11px;color:var(--dim)">' +
+        (p.coherence >= 0.6 ? p.n_up + '↑ ' + p.n_down + '↓ coherent'
+                            : p.n_up + '↑ ' + p.n_down + '↓ mixed') + '</span></td>' +
+        '<td class="g">' + p.top.slice(0, 6).map(function (t) {
+          return '<span class="' + (t.lfc > 0 ? 'u' : 'd') + '">' + t.gene + '</span>';
+        }).join(' ') + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty">No curated programme was moved by at least three genes.</td></tr>';
+
+    var mixed = rows.filter(function (p) { return p.coherence < 0.3; });
+    el('warn').innerHTML =
+      '<b>How to read this.</b> <i>Touched</i> is how much of a programme the model named at all; ' +
+      '<i>coherent</i> means its genes moved the same way. A programme with many genes moved but a ' +
+      'near-zero mean is the model touching it without a direction, which is not a result.' +
+      (mixed.length ? ' Here that applies to: <b>' + mixed.map(function (p) { return p.program; }).join(', ') + '</b>.' : '') +
+      ' CellGemma is a statistical model of perturbation screens: these are hypotheses to test at the bench, ' +
+      'not measurements. ' + (a.n_not_in_atlas ? a.n_not_in_atlas + ' moved genes are not in the atlas and are not drawn.' : '');
+  }
+})();
+</script>
+</body>
+</html>

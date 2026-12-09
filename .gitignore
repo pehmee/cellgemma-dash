@@ -1,0 +1,15 @@
+# Baked intermediates: 198 MB, dominated by a 195 MB copy of the model's
+# embedding rows. GitHub refuses files over 100 MB, and `bake/01`..`bake/06`
+# regenerate all of it from the model on the Hub, so none of it belongs here.
+artifacts/
+
+# Local environment for the Space app (gradio only, no torch).
+.venv-space/
+.venv/
+
+# Raw model outputs kept only so a reporting bug does not cost GPU minutes twice.
+web/data/_control_runs.json
+
+__pycache__/
+*.pyc
+.DS_Store

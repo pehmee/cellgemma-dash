@@ -1,0 +1,71 @@
+CellGemma Atlas
+Copyright (c) 2026 pehmee
+
+This product includes software developed by pehmee, licensed under the Apache
+License, Version 2.0. See the LICENSE file.
+
+
+================================================================================
+Google CellGemma  (Apache License 2.0)
+================================================================================
+
+This project builds on google/cellgemma-e4b, which Google LLC distributes under
+the Apache License, Version 2.0:
+
+    https://huggingface.co/google/cellgemma-e4b
+
+No model weights are redistributed here. The Space downloads them from the Hub
+at run time.
+
+Portions of `server/core.py` and `space/engine.py` are DERIVED FROM the example
+code published on that model's card, and have been MODIFIED. What was taken and
+what changed:
+
+  Taken substantially as published, because the model will not answer otherwise:
+    - the prompt preamble text, which must be used verbatim
+    - the turn wrapper `<bos><|turn>user\n...<turn|>\n<|turn>model\n`
+    - the two-stage structure: a ranked +GENE/-GENE list from the language
+      model, then a per-dataset `ExpressionDecoder` MLP
+    - the `ExpressionDecoder` architecture, including its output transform
+    - the mean-shift baseline `max(0, control + mean_delta_global)`
+    - the constant `task_oh = [0.0] * 7 + [1.0]` ("mean_global residual task")
+    - `parse_genes` and `top_genes`, including the deliberate absence of
+      de-duplication, since rank and list length are decoder inputs
+
+  Modified or added by this project:
+    - reorganised into a loadable engine with an HTTP API and a ZeroGPU entry
+      point, replacing the single-script example
+    - generation budget made explicit and reported, after measuring that the
+      model uses every token of any budget tried and stops mid-list
+    - datasets annotated with whether baseline cells actually ship for them;
+      11 of the 13 shipped decoders cannot be run for lack of a `Source:` cell
+    - errors returned in the payload rather than raised, so a refusal reaches
+      the browser with its reason intact
+    - projection of predicted genes onto this project's own gene atlas
+    - scoring against hand-curated transcriptional programmes (`programs.py`),
+      which is this project's own work and not from Google's example
+
+Data files DERIVED FROM the model, and so also covered by its license:
+    - `web/data/atlas.json`, `space/assets/atlas.json` — 2D and 3D coordinates
+      computed from `model.embed_tokens.weight`, plus the gene symbol list read
+      from the model's tokenizer
+    - `artifacts/*` — intermediate embeddings and layouts (not distributed in
+      this repository; regenerate them with `bake/`)
+    - `web/data/examples.json`, `controls.json`, `specificity.json` — recorded
+      outputs of the model
+
+
+================================================================================
+PointField canvas module  (origin unverified — NOT covered by this project's
+                           Apache-2.0 grant)
+================================================================================
+
+`web/index.html` contains a canvas particle module pasted verbatim from a
+"point-field" Claude skill installed locally. That skill ships no license file
+and names no author, so its terms are unknown and its copyright is not pehmee's
+to grant.
+
+It is included here as received. Anyone reusing this repository under Apache-2.0
+should treat that module as third-party code of unstated license, and replace it
+if that matters to them. It is confined to `web/index.html` and is NOT part of
+the Hugging Face Space: `space/app.py` draws its canvas with its own code.
