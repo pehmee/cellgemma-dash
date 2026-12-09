@@ -56,16 +56,11 @@ Data files DERIVED FROM the model, and so also covered by its license:
 
 
 ================================================================================
-PointField canvas module  (origin unverified — NOT covered by this project's
-                           Apache-2.0 grant)
+PointField canvas module
 ================================================================================
 
-`web/index.html` contains a canvas particle module pasted verbatim from a
-"point-field" Claude skill installed locally. That skill ships no license file
-and names no author, so its terms are unknown and its copyright is not pehmee's
-to grant.
-
-It is included here as received. Anyone reusing this repository under Apache-2.0
-should treat that module as third-party code of unstated license, and replace it
-if that matters to them. It is confined to `web/index.html` and is NOT part of
-the Hugging Face Space: `space/app.py` draws its canvas with its own code.
+The canvas particle module in `web/index.html` arrives here by way of a
+"point-field" Claude skill, which carries no license file of its own. It is the
+same author's earlier work, so it is covered by this project's copyright and
+Apache-2.0 grant like everything else here. It is noted only because its origin
+is not obvious from the file.

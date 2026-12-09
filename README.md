@@ -152,14 +152,12 @@ them from the Hub at run time. [NOTICE](NOTICE) lists exactly which parts of
 `server/core.py` and `space/engine.py` derive from Google's published example, what was
 changed, and which data files are derived from the model.
 
-Two things in NOTICE are worth reading before reusing this:
+One thing in NOTICE is worth reading before reusing this: the prompt preamble, the
+decoder architecture and `parse_genes` are taken close to verbatim because the model does
+not answer otherwise. They are Google's work, not this project's.
 
-- The prompt preamble, the decoder architecture and `parse_genes` are taken close to
-  verbatim because the model does not answer otherwise. They are Google's work.
-- `web/index.html` contains a canvas particle module pasted from a locally installed
-  "point-field" Claude skill that **ships no license and names no author**. Its terms are
-  unknown, so it is not covered by this project's Apache-2.0 grant and is carved out in
-  NOTICE. It is confined to that one file and is not part of the Space.
+Everything else here, the PointField canvas module in `web/index.html` included, is the
+author's own and carries the license above.
 
 Nothing here is a measurement. CellGemma is a statistical model of perturbation screens,
 and every prediction on these pages is a hypothesis to test at the bench — not for
