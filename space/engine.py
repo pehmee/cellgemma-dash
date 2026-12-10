@@ -40,6 +40,8 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 # runs used, and it is also what fits inside a ZeroGPU time window.
 DEFAULT_MAX_NEW = 700
 MAX_MAX_NEW = 1200
+# One name, so the value the result reports is the value generate() actually used.
+TEMPERATURE = 0.7
 
 PREAMBLE = (
     "Examine how the single-cell sample, captured in 'Source:', responds "
@@ -211,10 +213,12 @@ def control_cell(dataset: str, cell_idx: int, means: dict[str, float]):
     d = c[dataset]
     genes = [g.upper() for g in d["genes"]]
     cells = d["cells"]
+    # An out-of-range index falls back to cell 0; the effective index is returned so
+    # the result can report the cell actually used. Same as server/core.py.
     cell_idx = cell_idx if 0 <= cell_idx < len(cells) else 0
     ctrl = np.array(cells[cell_idx]["expression"], dtype=np.float32)
     shift = np.array([means.get(g, 0.0) for g in genes], dtype=np.float32)
-    return genes, ctrl, np.maximum(0.0, ctrl + shift), len(cells)
+    return genes, ctrl, np.maximum(0.0, ctrl + shift), len(cells), cell_idx
 
 
 def perturbation_text(kind: str, payload: dict) -> str:
@@ -258,7 +262,7 @@ def run(payload: dict) -> dict:
     seed = payload.get("seed", 11)
 
     dec, means = load_decoder(dataset)
-    genes, ctrl, baseline, n_cells = control_cell(dataset, cell_idx, means)
+    genes, ctrl, baseline, n_cells, cell_used = control_cell(dataset, cell_idx, means)
     pert = perturbation_text(kind, payload)
     prompt = (f"{PREAMBLE}\n\n{pert}\n\n"
               f"Source: {top_genes(ctrl, genes)}\n\n"
@@ -276,7 +280,7 @@ def run(payload: dict) -> dict:
 
     t0 = time.perf_counter()
     with _lock, torch.no_grad():
-        out = model.generate(**enc, do_sample=True, temperature=0.7,
+        out = model.generate(**enc, do_sample=True, temperature=TEMPERATURE,
                              max_new_tokens=max_new, eos_token_id=eos)
     text = tok.decode(out[0, enc["input_ids"].shape[1]:], skip_special_tokens=True)
     gen_s = time.perf_counter() - t0
@@ -322,6 +326,10 @@ def run(payload: dict) -> dict:
         "generate_seconds": round(gen_s, 2),
         "max_new_tokens": max_new,
         "cells_available": n_cells,
+        # What was used, not what was asked for. Same fields as server/core.py.
+        "cell_idx": cell_used,
+        "seed": seed,
+        "temperature": TEMPERATURE,
         # Same three counts as server/core.py, under the same names: the model's "+"
         # is the residual's direction, LFC is `mean shift + residual`, and the two
         # disagree for a sizeable minority of genes. The map is coloured by LFC.

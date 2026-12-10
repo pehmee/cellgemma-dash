@@ -22,5 +22,5 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# Build artifact: colab/make_bundle.py regenerates it from the tracked sources.
-colab/finngemma_bundle.zip
+# Build artifacts: colab/make_bundle.py regenerates these from the tracked sources.
+colab/*_bundle.zip

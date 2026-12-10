@@ -233,11 +233,15 @@ class Engine:
         c = controls[dataset]
         genes = [g.upper() for g in c["genes"]]
         cells = c["cells"]
+        # An out-of-range index falls back to cell 0. The effective index is returned
+        # so the caller can report what was actually used: silently standing in for a
+        # different cell than the one asked for is the kind of thing that turns a
+        # multi-cell experiment into one cell repeated.
         cell_idx = cell_idx if 0 <= cell_idx < len(cells) else 0
         ctrl = np.array(cells[cell_idx]["expression"], dtype=np.float32)
         shift = np.array([means.get(g, 0.0) for g in genes], dtype=np.float32)
         baseline = np.maximum(0.0, ctrl + shift)
-        return genes, ctrl, baseline, len(cells)
+        return genes, ctrl, baseline, len(cells), cell_idx
 
     def perturbation_text(self, kind: str, **kw) -> str:
         raw = (kw.get("raw") or "").strip()
@@ -302,7 +306,8 @@ class Engine:
         if self.model is None:
             self.load_model()
         dec, means = self.load_decoder(dataset)
-        genes, ctrl, baseline, n_cells = self.control_cell(dataset, cell_idx, means)
+        genes, ctrl, baseline, n_cells, cell_used = self.control_cell(
+            dataset, cell_idx, means)
         pert = self.perturbation_text(kind, **kw)
         prompt = self.build_prompt(pert, genes, ctrl, baseline)
 
@@ -340,6 +345,12 @@ class Engine:
             "prompt_tokens": prompt_tokens,
             "generate_seconds": round(gen_s, 2),
             "cells_available": n_cells,
+            # What was actually used, not what was asked for: a run that cannot say
+            # which cell, seed and temperature produced it cannot be compared to another.
+            "cell_idx": cell_used,
+            "seed": seed,
+            "temperature": temperature,
+            "max_new_tokens": max_new_tokens,
             "atlas": self.project_onto_atlas(gene_to_idx, lfc, up, down),
             "programs": self.score_programs(dataset, genes, gene_to_idx, lfc, up, down),
             "_genes": genes, "_lfc": lfc,

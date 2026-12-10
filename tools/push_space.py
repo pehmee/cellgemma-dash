@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 pehmee
 
-"""Publish space/ to the private Hugging Face Space.
+"""Publish space/ to the Hugging Face Space jan1k/cellgemma-atlas.
 
 The Space repo holds a flattened copy of space/: assets/ is lifted to the root,
 because engine.py resolves them relative to itself and the Space has no nesting

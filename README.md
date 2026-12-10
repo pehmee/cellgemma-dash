@@ -58,7 +58,8 @@ artifacts/  intermediate .json / .pt (not for the browser)
 web/        index.html + data/atlas.json (460 KB, 19 881 genes)
 ```
 
-Run a bake step with the GPU environment:
+A bake step needs a Python with `torch`, `transformers` and `huggingface_hub`. The
+interpreter below is the one on the machine this was built on; use your own.
 
 ```powershell
 E:\_dev\_llm_tools\brainscope\.venv\Scripts\python.exe bake\01_gene_vocab.py
@@ -160,8 +161,11 @@ done.
 ```
 bake/  11 GPU runs (46) -> 12 geometry + permutation null -> 13 scoring
        14 baseline shift -> 15 overlay for the CellAtlas UE plugin
-       finn_jobs.py   the one definition of the workload, shared with colab/
-colab/ finngemma_colab.ipynb + make_bundle.py — the same 46 runs on an A100
+       16 rescore programs   17 t-SNE seed and perplexity stability
+       finn_jobs.py, control_jobs.py   the workload definitions, shared with colab/
+colab/ finngemma_colab.ipynb   the same 46 runs on an A100
+       controls_colab.ipynb    a negative control and a wider noise floor
+       make_bundle.py          packs both bundles from the tracked sources
 ```
 
 `colab/` exists to move the batch off the local GPU. It imports `server/core.py`
@@ -171,9 +175,10 @@ baseline cells in the model's `controls_sample.json`, which is data, not compute
 
 ## The Space
 
-`space/` is a private Hugging Face Space, `jan1k/cellgemma-atlas`, on ZeroGPU.
-
-Three things were measured there rather than assumed, and all three changed the code:
+`space/` is the Hugging Face Space
+[jan1k/cellgemma-atlas](https://huggingface.co/spaces/jan1k/cellgemma-atlas), public,
+on ZeroGPU. Three things about that platform had to be found by testing, and each one
+changed the code here:
 
 - **`gr.HTML(server_functions=...)` is unusable on a ZeroGPU Space.** The `spaces`
   package wraps *every* server function in its execution context, GPU-decorated or not,
@@ -187,18 +192,19 @@ Three things were measured there rather than assumed, and all three changed the 
 - **The image ships torch 2.13.0+cu130**, so `requirements.txt` pins no torch; pinning an
   older build replaces a CUDA-enabled wheel with one that cannot see the card.
 
-`space/_probe.py` and `space/_smoke.py` are the throwaway apps that established the above;
-they are kept because they document what was tested, and are not pushed to the Space.
+`space/_probe.py` and `space/_smoke.py` are the throwaway apps that established those
+three. They stay here as the record and are not pushed to the Space.
 
 Push with:
 
 ```powershell
-E:\_dev\_llm_tools\cellgemma-atlas\.venv-space\Scripts\python.exe tools\push_space.py "message"
+.venv-space\Scripts\python.exe tools\push_space.py "message"
 ```
 
-The Space is private, so opening its page needs a signed-in browser. To drive it from
-code instead, `gradio_client.Client("jan1k/cellgemma-atlas", token=get_token())` exposes
-`/bundle` and `/predict`.
+The page is open to anyone. From code, `gradio_client.Client("jan1k/cellgemma-atlas")`
+reaches `/bundle` for the baked data and `/predict` for a live run. ZeroGPU bills the
+caller, not the Space: an anonymous `/predict` gets a small per-address quota and is
+refused once it runs out, so pass your own token to get your own.
 
 ## Notes on the model
 
