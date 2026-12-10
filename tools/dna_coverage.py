@@ -106,7 +106,9 @@ def parse(path: Path) -> tuple[list[str], list[tuple[str, int]], int, str]:
     n_rows = 0
     skipped = 0
 
-    with path.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+    # utf-8-sig: a byte-order mark would otherwise hide the first '#' and the
+    # assembly sentence with it.
+    with path.open("r", encoding="utf-8-sig", errors="replace", newline="") as fh:
         sample = fh.read(64 * 1024)
         fh.seek(0)
         delim = "," if sample.count(",") > sample.count("\t") else "\t"
@@ -115,15 +117,25 @@ def parse(path: Path) -> tuple[list[str], list[tuple[str, int]], int, str]:
         else:
             fmt = "tab-separated (23andMe / AncestryDNA style)"
 
-        reader = csv.reader(fh, delimiter=delim)
-        for row in reader:
+        # Comment lines are prose and are kept WHOLE. Passing them through the csv
+        # reader and keeping only the first field drops everything after the first
+        # delimiter, which in a comma-separated file is where the assembly sentence
+        # usually is ("# ... , reference human assembly build 37").
+        data_lines = []
+        for raw in fh:
+            stripped = raw.strip()
+            if not stripped:
+                continue
+            if stripped.startswith("#"):
+                header.append(stripped.lstrip("# ").strip())
+                continue
+            data_lines.append(raw)
+
+        for row in csv.reader(data_lines, delimiter=delim):
             if not row:
                 continue
-            first = row[0].strip()
-            if first.startswith("#"):
-                header.append(first.lstrip("# ").strip())
-                continue
-            if first.lower() in ("rsid", "rs id") or first.lower().startswith("rsid"):
+            first = row[0].strip().strip('"')
+            if first.lower() in ("rsid", "rs id", "rsid "):
                 continue  # column header line
             if len(row) < 3:
                 continue
@@ -256,9 +268,13 @@ def main() -> int:
         print("Check the assembly: a wrong one puts every gene in the wrong place and")
         print("looks exactly like this.")
     print("\nThat is the whole point. A genotyping chip looks at a fixed list of single")
-    print("positions, chosen mostly for being COMMON in the population. Disease-causing")
-    print("founder variants are usually rare, so being covered here does not mean the")
-    print("variant that matters in a gene was looked at. It almost certainly was not.")
+    print("positions. Most are on it for being common in the population, but vendors")
+    print("also add hand-picked probes for specific variants, and which ones differ by")
+    print("vendor and by chip version.")
+    print("\nSo a count above does NOT mean the variant that matters in that gene was")
+    print("typed -- and a low count does not prove it was missed either. This tool")
+    print("checks for no specific variant and does not know which one matters. Only")
+    print("the marker list for your own chip version can answer that.")
 
     if zero:
         print(f"\n{len(zero)} gene(s) with NO marker at all in this file:")
@@ -280,12 +296,31 @@ def main() -> int:
     print("and nothing here is a medical result. If a question about your own genetics")
     print("matters to you, that is a conversation with a clinician, not with a chip.")
 
-    covered = [r["gene"] for r in rows if r["markers"] > 0]
+    # Which genes actually have a standalone knockdown recorded. The five
+    # pharmacogenes do not: they were only ever run as drug+knockdown combinations,
+    # so naming them here would promise a run that does not exist.
+    have_ko: set[str] = set()
+    runs = HERE.parent / "web" / "data" / "_finn_runs.json"
+    if runs.exists():
+        try:
+            have_ko = {k.split(":")[1].upper()
+                       for k in json.loads(runs.read_text(encoding="utf-8"))
+                       if k.startswith("ko:")}
+        except Exception:
+            have_ko = set()
+
+    covered = [r["gene"] for r in rows if r["markers"] > 0 and r["gene"] in have_ko]
+    no_run = [r["gene"] for r in rows if r["markers"] > 0 and r["gene"] not in have_ko]
     if covered:
-        print(f"\nM6 has an in-silico CRISPRi knockdown recorded for each of these genes")
-        print("in web/finnish.html, as run ids  ko:<gene>:s11. Those are predictions")
-        print("about a K562 leukemia cell line, unrelated to your file, and they are a")
-        print("hypothesis about cell biology rather than anything about a person.")
+        print(f"\nM6 has an in-silico CRISPRi knockdown recorded for {len(covered)} of the")
+        print("genes above (" + ", ".join(covered) + "),")
+        print("in web/finnish.html as run ids  ko:<gene>:s11. Those are predictions about")
+        print("a K562 leukemia cell line, unrelated to your file, and a hypothesis about")
+        print("cell biology rather than anything about a person.")
+    if no_run:
+        print(f"\nNo standalone knockdown run exists for: {', '.join(no_run)}.")
+        print("The pharmacogenes were only run as drug+knockdown combinations, and that")
+        print("comparison failed its own noise test, so there is nothing to point at.")
 
     if args.json:
         args.json.write_text(json.dumps({

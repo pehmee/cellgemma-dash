@@ -484,7 +484,8 @@ function buildTrust(B) {
     cards.push('<div class="card"><h3>Is a prediction about the perturbation?</h3>'
       + '<p>Generation is sampled, so the same perturbation re-run at a new seed sets the noise '
       + 'floor. What matters is not whether a comparison clears that floor but by how much: '
-      + 'a drug separates from its own vehicle decisively, two knockdowns only barely.</p>'
+      + 'a drug separates from its own vehicle by about seven times, two similar knockdowns '
+      + 'by under two. Both clear it; only one clears it decisively.</p>'
       + '<div class="row"><span>same perturbation, new seed</span><b>' + num(floor) + '</b></div>'
       + (vsVehicle.length ? '<div class="row good"><span>a drug vs its own vehicle</span><b>'
           + num(mean(vsVehicle)) + ' &middot; ' + (floor / mean(vsVehicle)).toFixed(1)

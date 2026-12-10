@@ -80,7 +80,7 @@ gives Jaccard **0.308–0.607** up (`bake/10_controls.py`). Measured against tha
 |---|---|---|---|
 | Same perturbation, new seed (n=5) | 0.308–0.607 | 0.227–0.450 | the noise floor |
 | Panobinostat vs its own DMSO vehicle | **0.024–0.044** | **0.051–0.070** | 7.5× below the floor — specific |
-| MYC vs TP53 knockdown, K562 | 0.227 | 0.205 | 1.4× below MYC's own floor — barely separated |
+| MYC vs TP53 knockdown, K562 (n=3 seeds) | 0.113–0.227 | 0.088–0.205 | 1.8× below MYC's own floor |
 
 These are measured on the **residual**, not on LFC. A run's LFC is `mean shift + residual`,
 and that shift is identical in every run on the same dataset and cell, so comparing LFC
@@ -88,10 +88,18 @@ counts a shared constant as agreement: it put the drug pair at r = 0.588 instead
 `bake/09` and `bake/10` subtract it using `bake/14_baseline_shift.py`.
 
 The second row is the result the tool rests on: a drug separates from its own vehicle by
-a factor of about seven. The third is its sharpest limitation. TP53 knockdown does overlap
-MYC less than two MYC runs at different seeds overlap each other, so the two are not
-identical — but the margin is 1.4× against the drug's 7.5×, and TP53 knockdown in a
-TP53-null line still comes back with "MYC targets" as its top programme.
+a factor of about seven.
+
+The third row needed three seeds to read correctly. Comparing MYC and TP53 at the *same*
+seed gives 0.227/0.205, and comparing the same TP53 run against MYC at two other seeds
+gives 0.164/0.160 and 0.113/0.088. The matched pair is the most similar of the three,
+because two prompts this alike drawn at one seed share sampling noise on top of whatever
+biology they share. Averaged over the three, the two knockdowns sit 1.8× below MYC's own
+seed-to-seed floor — further apart than a single matched pair suggested, but still an
+order of magnitude less separated than a drug from its vehicle.
+
+So the model does distinguish the two knockdowns. What it does not do is get TP53 right:
+knocking it down in a TP53-null line still returns "MYC targets" as the top programme.
 
 ## Every run is truncated
 

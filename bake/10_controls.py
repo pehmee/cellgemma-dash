@@ -141,7 +141,14 @@ def main() -> None:
     print("\nDifferent perturbations  (must be clearly BELOW the rows above to mean anything)")
     show("pano-s11", "dmso-s11", "drug vs vehicle")
     show("pano-s12", "dmso-s12", "drug vs vehicle")
+    # All three seeds of MYC against the one TP53 run, not just the matching seed.
+    # Two prompts this similar drawn at the SAME seed share sampling noise on top
+    # of whatever biology they share, and it shows: the matched pair is the most
+    # similar of the three (0.216, against 0.162 and 0.100). Reporting only that
+    # pair understated how far apart the model puts the two knockdowns.
     show("myc-s11", "tp53-s11", "two knockdowns")
+    show("myc-s12", "tp53-s11", "two knockdowns")
+    show("myc-s13", "tp53-s11", "two knockdowns")
 
     print("\n=== B. TRUNCATION ===")
     if "myc-full" in got and "myc-s11" in allr:
