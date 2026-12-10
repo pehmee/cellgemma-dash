@@ -573,7 +573,11 @@
 
   function metaRow(r) {
     return [
-      ['dataset', 'k562 &middot; cell 0'], ['genes up', r.n_up], ['genes down', r.n_down],
+      // "genes up" named n_up_unique, which counts the genes the model wrote with
+      // a "+". That is the direction of the residual from its own mean-global
+      // prediction, not of expression, so the honest label names the list.
+      ['dataset', 'k562 &middot; cell 0'],
+      ['model listed', r.n_up + '+ / ' + r.n_down + '−'],
       ['placed on atlas', r.n_placed], ['budget', '700 tok'],
       ['generation', (r.generate_seconds || 0) + ' s']
     ].map(function (p) { return p[0] + ' <b>' + p[1] + '</b>'; }).join('');
