@@ -31,9 +31,11 @@ at all, whatever gene they are in. So the honest output of this tool is usually
 negative: here is how little of each gene your chip actually looks at. That number
 is worth knowing before anyone reads anything into a consumer export.
 
-If a gene is well covered, the only thing that follows is that M6 has an in-silico
+If a gene is covered, the only thing that follows is that M6 may have an in-silico
 knockdown recorded for it — a hypothesis about a leukemia cell line, which is what
-`web/finnish.html` already shows and says.
+`web/finnish.html` already shows and says. Whether a run exists is checked against
+`web/data/_finn_runs.json` rather than assumed: the five pharmacogenes have none,
+because they were only ever run as drug+knockdown combinations.
 
 Run:
     E:\\_dev\\_llm_tools\\brainscope\\.venv\\Scripts\\python.exe tools\\dna_coverage.py MyData.txt
