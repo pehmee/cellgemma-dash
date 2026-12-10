@@ -31,17 +31,28 @@ PROGRAMS: dict[str, dict] = {
     "Ribosome biogenesis (nucleolar)": {
         "genes": ["NCL", "NPM1", "NOLC1", "RRP1B", "RRP9", "FBL", "DDX21", "RRS1", "BOP1",
                   "PES1", "WDR12", "GNL3", "NIFK", "UTP20", "POLR1A", "POLR1B", "NOP56",
-                  "NOP58", "GAR1", "DKC1", "MKI67IP", "BYSL", "PPAN"],
+                  # MKI67IP used to sit here too: it is the old symbol for NIFK, which
+                  # is already in this list, so it never matched anything.
+                  "NOP58", "GAR1", "DKC1", "BYSL", "PPAN"],
         "note": "the nucleolar machinery MYC drives directly",
     },
     "Cytoplasmic ribosome": {
         "prefixes": ["RPL", "RPS"],
-        "note": "structural ribosomal proteins; distinct from the nucleolar programme above",
+        # The prefix matches 102 symbols in the model's vocabulary, and 14 of them are
+        # not ribosomal proteins: the S6 kinases (RPS6KA1-A6, RPS6KB1/2, RPS6KC1,
+        # RPS6KL1) are signalling enzymes, RPS19BP1 is a SIRT1 regulator, and three
+        # are readthrough transcripts that merge a ribosomal gene with its neighbour.
+        # Without these exclusions a kinase response scores as ribosome biogenesis.
+        "exclude_prefixes": ["RPS6K", "RPS19BP"],
+        "excludes": ["RPL17-C18ORF32", "RPL36A-HNRNPH2", "RPS10-NUDT3"],
+        "note": "the 88 structural ribosomal proteins; distinct from the nucleolar programme above",
     },
     "Interferon response": {
         "genes": ["IFIT1", "IFIT2", "IFIT3", "IFIT5", "ISG15", "ISG20", "MX1", "MX2",
                   "OAS1", "OAS2", "OAS3", "OASL", "STAT1", "STAT2", "IRF7", "IRF9",
-                  "IFI6", "IFI27", "IFI44", "IFI44L", "IFIH1", "DDX58", "DDX60", "XAF1",
+                  # RIGI was written DDX58 here, a symbol the model's vocabulary does
+                  # not carry, so the sensor that names this pathway never scored.
+                  "IFI6", "IFI27", "IFI44", "IFI44L", "IFIH1", "RIGI", "DDX60", "XAF1",
                   "BST2", "RSAD2", "CMPK2", "EIF2AK2", "PARP9", "PARP14", "SP110", "PLSCR1"],
         "note": "type I/II interferon-stimulated genes",
     },
@@ -99,7 +110,9 @@ PROGRAMS: dict[str, dict] = {
         "note": "direct MYC-activated targets; overlaps the nucleolar set by design",
     },
     "Histone / chromatin": {
-        "prefixes": ["H1-", "H2AC", "H2BC", "H3C", "H4C", "HIST"],
+        # "HIST" was listed as a sixth prefix and matched nothing: the vocabulary uses
+        # the current names (H1-2), not the HIST1H1C generation.
+        "prefixes": ["H1-", "H2AC", "H2BC", "H3C", "H4C"],
         "note": "replication-dependent histones, a proxy for S-phase",
     },
 }
@@ -113,6 +126,12 @@ def membership(symbols: list[str]) -> dict[str, set[str]]:
         members = {g for g in spec.get("genes", []) if g in pool}
         for pre in spec.get("prefixes", []):
             members |= {s for s in pool if s.startswith(pre)}
+        # A prefix is a blunt instrument: it catches every symbol that merely starts
+        # the same way, so a family that is genuinely a programme still needs the
+        # look-alikes taken back out. Exclusions run after the prefixes, never before.
+        members -= set(spec.get("excludes", []))
+        for pre in spec.get("exclude_prefixes", []):
+            members -= {s for s in members if s.startswith(pre)}
         if members:
             out[name] = members
     return out

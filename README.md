@@ -74,16 +74,24 @@ E:\_dev\_llm_tools\brainscope\.venv\Scripts\python.exe -m http.server 8799 --bin
 
 Generation is sampled at temperature 0.7, so one run is one draw and any overlap number
 is meaningless without a noise floor. Re-running the same perturbation at a new seed
-gives Jaccard **0.33–0.72** (`bake/10_controls.py`). Measured against that:
+gives Jaccard **0.308–0.607** up (`bake/10_controls.py`). Measured against that:
 
 | Comparison | Jaccard up | down | verdict |
 |---|---|---|---|
-| Same perturbation, new seed | 0.33–0.72 | 0.40–0.51 | the noise floor |
-| Panobinostat vs its own DMSO vehicle | **0.039** | **0.092** | ~10× below the floor — specific |
-| MYC vs TP53 knockdown, K562 | 0.295 | 0.286 | *at* the floor — not told apart |
+| Same perturbation, new seed (n=5) | 0.308–0.607 | 0.227–0.450 | the noise floor |
+| Panobinostat vs its own DMSO vehicle | **0.024–0.044** | **0.051–0.070** | 7.5× below the floor — specific |
+| MYC vs TP53 knockdown, K562 | 0.227 | 0.205 | 1.4× below MYC's own floor — barely separated |
 
-The second row is the result the tool rests on. The third is its sharpest limitation:
-TP53 knockdown in a TP53-null line comes back with "MYC targets" as its top programme.
+These are measured on the **residual**, not on LFC. A run's LFC is `mean shift + residual`,
+and that shift is identical in every run on the same dataset and cell, so comparing LFC
+counts a shared constant as agreement: it put the drug pair at r = 0.588 instead of 0.164.
+`bake/09` and `bake/10` subtract it using `bake/14_baseline_shift.py`.
+
+The second row is the result the tool rests on: a drug separates from its own vehicle by
+a factor of about seven. The third is its sharpest limitation. TP53 knockdown does overlap
+MYC less than two MYC runs at different seeds overlap each other, so the two are not
+identical — but the margin is 1.4× against the drug's 7.5×, and TP53 knockdown in a
+TP53-null line still comes back with "MYC targets" as its top programme.
 
 ## Every run is truncated
 

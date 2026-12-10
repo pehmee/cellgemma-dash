@@ -405,10 +405,22 @@ class Engine:
                 "mean_lfc": round(float(np.mean(vals)), 4),
             })
         islands.sort(key=lambda d: -abs(d["mean_lfc"]) * d["fraction"])
+
+        # The model's "+" is the direction of the residual from its own mean-global
+        # prediction, while LFC is `mean shift + residual`, so the two disagree for a
+        # sizeable minority of genes (15-41 % across the recorded runs). Both counts
+        # are reported because the page colours the map by LFC but used to label the
+        # list count "genes up", which reads as a claim about expression.
+        up_only = set(up) - set(down)
+        n_lfc_up = sum(1 for m in moved if m["lfc"] > 0)
         return {
             "moved": moved[:600],
             "n_moved_total": len(moved),
             "n_not_in_atlas": missing,
+            "n_lfc_up": n_lfc_up,
+            "n_lfc_down": sum(1 for m in moved if m["lfc"] < 0),
+            "n_listed_up_not_up": sum(1 for m in moved
+                                      if m["gene"] in up_only and m["lfc"] <= 0),
             "islands": islands,
         }
 

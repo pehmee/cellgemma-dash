@@ -146,6 +146,7 @@ HTML = """
 
   <div id="results" hidden>
     <div class="meta" id="meta"></div>
+    <div class="hint" id="signnote"></div>
     <table class="progs">
       <thead><tr><th>Transcriptional programme</th><th class="num">Touched</th>
       <th class="num">Mean LFC</th><th>Direction</th><th>Genes</th></tr></thead>
@@ -382,13 +383,31 @@ window.addEventListener('resize', function () {
 function show(d, label) {
   $('#results').hidden = false;
   const a = d.atlas;
+  // "genes up" used to label n_up_unique, which is the count of genes the model
+  // wrote with a "+". That is the direction of the residual from its own
+  // mean-global prediction, not of expression: LFC adds the dataset's mean shift
+  // on top (lfc = shift + residual) and the map is coloured by LFC, so the two
+  // disagree for 15-41 % of genes in the recorded runs. Both are shown now.
+  const mv = a.moved || [];
+  const nUp = (typeof a.n_lfc_up === 'number') ? a.n_lfc_up
+    : mv.filter(function (m) { return m.lfc > 0; }).length;
+  const nDn = (typeof a.n_lfc_down === 'number') ? a.n_lfc_down
+    : mv.filter(function (m) { return m.lfc < 0; }).length;
   $('#meta').innerHTML = [
     ['perturbation', (label || d.perturbation_text.split('\n')[0]).slice(0, 56)],
-    ['genes up', d.n_up_unique], ['genes down', d.n_down_unique],
+    ['model listed', d.n_up_unique + '+ / ' + d.n_down_unique + '−'],
+    ['LFC up / down', nUp + ' / ' + nDn],
     ['placed on atlas', a.n_moved_total],
     ['prompt', d.prompt_tokens + ' tok'],
     ['generation', d.generate_seconds + ' s']
   ].map(function (p) { return p[0] + ' <b>' + p[1] + '</b>'; }).join('');
+  $('#signnote').innerHTML = 'The two rows are not the same count. <b>Listed</b> is the sign '
+    + 'the model wrote, the residual from its own mean-global prediction. <b>LFC</b> adds '
+    + 'this dataset’s mean shift to that residual, and the map is coloured by LFC — so '
+    + 'a gene can be listed + and still end up below control.'
+    + (typeof a.n_listed_up_not_up === 'number'
+       ? ' Here that is ' + a.n_listed_up_not_up + ' of the ' + a.n_moved_total + ' placed genes.'
+       : '');
 
   const rows = d.programs || [];
   $('#progs').innerHTML = rows.length ? rows.map(function (p) {
@@ -456,16 +475,29 @@ function buildTrust(B) {
     const byKind = function (k) { return (B.controls.noise || []).filter(function (r) { return r.kind === k; }); };
     const floor = mean(self);
     const vsVehicle = byKind('drug vs vehicle'), vsOther = byKind('two knockdowns');
+    // Both comparisons now fall below the floor, so the honest reading is the
+    // margin, not a pass/fail: a drug separates from its vehicle by about 7.5x,
+    // two knockdowns by about 1.4x against MYC's own seed-to-seed spread. Stating
+    // this as "one passes and one does not" was too strong once the dataset's mean
+    // shift stopped being counted as shared signal.
+    const mycFloor = self.filter(function (r) { return r.a.indexOf('myc') === 0; });
     cards.push('<div class="card"><h3>Is a prediction about the perturbation?</h3>'
       + '<p>Generation is sampled, so the same perturbation re-run at a new seed sets the noise '
-      + 'floor. Anything that is genuinely perturbation-specific has to overlap clearly less than '
-      + 'that. One comparison here passes and one does not.</p>'
+      + 'floor. What matters is not whether a comparison clears that floor but by how much: '
+      + 'a drug separates from its own vehicle decisively, two knockdowns only barely.</p>'
       + '<div class="row"><span>same perturbation, new seed</span><b>' + num(floor) + '</b></div>'
       + (vsVehicle.length ? '<div class="row good"><span>a drug vs its own vehicle</span><b>'
-          + num(mean(vsVehicle)) + '</b></div>' : '')
-      + (vsOther.length ? '<div class="row bad"><span>MYC vs TP53 knockdown</span><b>'
-          + num(mean(vsOther)) + '</b></div>' : '')
-      + '<div class="row"><span>measure</span><b>Jaccard</b></div></div>');
+          + num(mean(vsVehicle)) + ' &middot; ' + (floor / mean(vsVehicle)).toFixed(1)
+          + '× below</b></div>' : '')
+      + (vsOther.length ? '<div class="row"><span>MYC vs TP53 knockdown</span><b>'
+          + num(mean(vsOther))
+          + (mycFloor.length ? ' &middot; ' + (mean(mycFloor) / mean(vsOther)).toFixed(1)
+             + '× below MYC’s own' : '') + '</b></div>' : '')
+      + '<div class="row"><span>measure</span><b>Jaccard on residuals</b></div>'
+      + '<p class="note">Compared on the residual from the model’s mean-global prediction. '
+      + 'Raw LFC is that residual plus this dataset’s mean shift, which is identical in '
+      + 'every run here, so comparing LFC counts a shared constant as agreement and inflates '
+      + 'every number on both sides of the comparison.</p></div>');
   } else if (drug.length) {
     cards.push('<div class="card"><h3>Is a prediction about the perturbation?</h3>'
       + '<p>Panobinostat against its own DMSO vehicle, same dataset, same baseline cell, same seed.</p>'

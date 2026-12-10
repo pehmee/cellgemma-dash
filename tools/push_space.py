@@ -24,7 +24,9 @@ from pathlib import Path
 from huggingface_hub import HfApi
 
 REPO = "jan1k/cellgemma-atlas"
-SRC = Path(__file__).resolve().parent.parent / "space"
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "space"
+DATA = ROOT / "web" / "data"
 FILES = ["app.py", "engine.py", "programs.py", "requirements.txt"]
 ASSETS = ["atlas.json", "examples.json", "specificity.json", "controls.json"]
 
@@ -44,8 +46,30 @@ short_description: The gene vocabulary of CellGemma, as a map you can perturb
 """
 
 
+def sync_assets() -> None:
+    """Refresh space/assets from web/data, the single source of truth.
+
+    These four files are produced by `bake/`, which writes them to `web/data`.
+    space/assets used to be a hand-made copy, so a re-bake updated the page under
+    `web/` and left the Space serving the previous numbers with nothing to show
+    that it had: the specificity table was two revisions behind before this
+    existed. Copying on every push is cheap and removes the chance to forget.
+    """
+    for a in ASSETS:
+        src = DATA / a
+        if not src.exists():
+            print(f"  (web/data/{a} absent, keeping whatever assets/ holds)")
+            continue
+        dst = SRC / "assets" / a
+        if dst.exists() and dst.read_bytes() == src.read_bytes():
+            continue
+        shutil.copy(src, dst)
+        print(f"  refreshed assets/{a} from web/data")
+
+
 def main() -> None:
     msg = sys.argv[1] if len(sys.argv) > 1 else "update"
+    sync_assets()
     stage = Path(tempfile.mkdtemp(prefix="cellgemma-space-"))
     try:
         for f in FILES:

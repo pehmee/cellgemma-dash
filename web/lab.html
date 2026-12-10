@@ -177,6 +177,7 @@
 
 <div class="results" id="results" hidden>
   <div class="meta" id="meta"></div>
+  <div class="hint" id="signnote"></div>
   <table>
     <thead>
       <tr>
@@ -344,7 +345,7 @@
   var PRESETS = [
     { t: 'MYC knockdown, K562', s: 'collapses the nucleolar programme and pushes the cells erythroid',
       ds: 'k562', kind: 'crispr', genes: 'MYC' },
-    { t: 'TP53 knockdown, K562', s: 'comes back looking like MYC — these two are not told apart',
+    { t: 'TP53 knockdown, K562', s: 'its own top programme still comes back as MYC targets',
       ds: 'k562', kind: 'crispr', genes: 'TP53' },
     { t: 'HSPA5 knockdown, K562', s: 'should provoke the unfolded protein response',
       ds: 'k562', kind: 'crispr', genes: 'HSPA5' },
@@ -402,13 +403,43 @@
   function show(d) {
     el('results').hidden = false;
     var a = d.atlas;
+    // Two different quantities, and they disagree for 15-41 % of the genes in the
+    // recorded runs. The model's +/- is the direction of the RESIDUAL from the
+    // mean-global prediction; LFC adds the dataset's mean shift on top of it
+    // (lfc = shift + residual), and the map is coloured by LFC. Labelling the
+    // list count "genes up" read as a claim about expression, which it is not.
+    var mv = a.moved || [], nUp = 0, nDn = 0;
+    for (var mi = 0; mi < mv.length; mi++) {
+      if (mv[mi].lfc > 0) { nUp++; } else if (mv[mi].lfc < 0) { nDn++; }
+    }
+    // How many placed genes the model listed "+" yet ended up at or below control.
+    // The engines now report this directly; runs recorded before they did are
+    // recomputed from raw_output, and it stays null when neither is available.
+    var disagree = (typeof a.n_listed_up_not_up === 'number') ? a.n_listed_up_not_up : null;
+    if (disagree === null && d.raw_output && mv.length) {
+      var listedUp = {}, toks = d.raw_output.split(/\s+/);
+      for (var ti = 0; ti < toks.length; ti++) {
+        if (toks[ti].charAt(0) === '+') { listedUp[toks[ti].slice(1).toUpperCase()] = 1; }
+      }
+      disagree = 0;
+      for (var di = 0; di < mv.length; di++) {
+        if (listedUp[mv[di].gene] && mv[di].lfc <= 0) { disagree++; }
+      }
+    }
     el('meta').innerHTML = [
       ['perturbation', d.perturbation_text.split('\n')[0].slice(0, 54)],
-      ['genes up', d.n_up_unique], ['genes down', d.n_down_unique],
+      ['model listed', d.n_up_unique + '+ / ' + d.n_down_unique + '−'],
+      ['LFC up / down', nUp + ' / ' + nDn],
       ['placed on atlas', a.n_moved_total],
       ['prompt', d.prompt_tokens + ' tok'],
       ['generation', d.generate_seconds + ' s']
     ].map(function (p) { return p[0] + ' <b>' + p[1] + '</b>'; }).join('');
+    el('signnote').innerHTML = 'The two rows are not the same count. <b>Listed</b> is the '
+      + 'sign the model wrote, which is the residual from its own mean-global prediction. '
+      + '<b>LFC</b> adds this dataset’s mean shift to that residual, and the map is '
+      + 'coloured by LFC — so a gene can be listed <code>+</code> and still end up below '
+      + 'control.' + (disagree === null ? '' : ' Here that is ' + disagree + ' of the '
+      + mv.length + ' placed genes.');
 
     var rows = d.programs || [];
     el('progs').innerHTML = rows.length ? rows.map(function (p) {

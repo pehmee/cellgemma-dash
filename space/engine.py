@@ -322,6 +322,14 @@ def run(payload: dict) -> dict:
         "generate_seconds": round(gen_s, 2),
         "max_new_tokens": max_new,
         "cells_available": n_cells,
-        "atlas": {"moved": moved[:700], "n_moved_total": len(moved), "n_not_in_atlas": missing},
+        # Same three counts as server/core.py, under the same names: the model's "+"
+        # is the residual's direction, LFC is `mean shift + residual`, and the two
+        # disagree for a sizeable minority of genes. The map is coloured by LFC.
+        "atlas": {"moved": moved[:700], "n_moved_total": len(moved), "n_not_in_atlas": missing,
+                  "n_lfc_up": sum(1 for m in moved if m["lfc"] > 0),
+                  "n_lfc_down": sum(1 for m in moved if m["lfc"] < 0),
+                  "n_listed_up_not_up": sum(1 for m in moved
+                                            if m["gene"] in set(up) - set(down)
+                                            and m["lfc"] <= 0)},
         "programs": prog,
     }

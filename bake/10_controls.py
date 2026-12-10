@@ -21,6 +21,7 @@ Needs the API from server/app.py running on 127.0.0.1:8800.
 from __future__ import annotations
 
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -55,11 +56,29 @@ def post(path: str, payload: dict, timeout: int = 3600) -> dict:
         return json.loads(r.read())
 
 
+SHIFT = ROOT / "web" / "data" / "_baseline_shift.json"
+_shifts: dict | None = None
+
+
 def sets_of(d: dict) -> tuple[set, set, dict]:
-    moved = d["atlas"]["moved"]
-    return ({m["gene"] for m in moved if m["lfc"] > 0},
-            {m["gene"] for m in moved if m["lfc"] < 0},
-            {m["gene"]: m["lfc"] for m in moved})
+    """Split a run into up/down on the RESIDUAL, not on LFC.
+
+    LFC is `mean shift + residual`, and the shift is the same in every run on this
+    dataset and cell. Splitting on LFC therefore gives every run a shared slice of
+    sign pattern, which inflates the overlap between unrelated runs and so raises
+    the noise floor this script exists to measure. `bake/09_specificity.py` is
+    measured the same way, and the two numbers are compared on the page.
+    """
+    global _shifts
+    if _shifts is None:
+        if not SHIFT.exists():
+            sys.exit(f"missing {SHIFT.name}: run bake/14_baseline_shift.py first.")
+        _shifts = json.loads(SHIFT.read_text(encoding="utf-8"))["shift"]
+    sh = _shifts.get(d["dataset"], {})
+    res = {m["gene"]: m["lfc"] - sh.get(m["gene"], 0.0) for m in d["atlas"]["moved"]}
+    return ({g for g, v in res.items() if v > 0},
+            {g for g, v in res.items() if v < 0},
+            res)
 
 
 def jac(a: set, b: set) -> float:
