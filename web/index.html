@@ -193,6 +193,7 @@
       <tbody></tbody>
     </table>
     <div class="note" id="caveat"></div>
+    <div class="note" id="stability"></div>
   </section>
 
   <footer>
@@ -686,6 +687,37 @@ function PointField(canvas, opts) {
       'HLA and the histones score 1.0 here precisely because they are co-expressed with many different ' +
       'programmes at once, not because the model failed to learn them.';
   }
+
+  // How reproducible this particular map is. Loaded on its own: if the file is
+  // missing the paragraph stays empty and the map still works.
+  fetch('data/stability.json').then(function (r) {
+    if (!r.ok) { throw new Error('HTTP ' + r.status); }
+    return r.json();
+  }).then(function (s) {
+    var k = s.k;
+    // A Jaccard of two k-sets means this many shared members, which is what a reader counts.
+    function shared(j) { return Math.round(2 * k * j / (1 + j) * 10) / 10; }
+    function mean(kind) {
+      var v = s.pairs.filter(function (p) { return p.kind === kind; });
+      return v.reduce(function (a, p) { return a + p.agreement; }, 0) / v.length;
+    }
+    var rebake = mean('shipped_vs_rebake'), seed = mean('seed'), floor = s.random_floor_agreement;
+    document.getElementById('stability').innerHTML =
+      '<b>How much of this map is this map.</b> Baking the whole layout again from the same ' +
+      'embeddings — a fresh PCA draw, then a fresh t-SNE — and then asking, for a gene’s ' +
+      k + ' nearest neighbours <i>on the canvas</i>, how many are the same genes as here: ' +
+      '<b>' + shared(rebake) + ' of ' + k + '</b> (Jaccard ' + rebake.toFixed(3) + '). ' +
+      'Changing only the t-SNE seed is far cheaper, ' + shared(seed) + ' of ' + k +
+      ' (' + seed.toFixed(3) + '), and two random layouts share ' + shared(floor) + '. ' +
+      'So what moves the picture is not the t-SNE seed but the unseeded PCA in front of it. ' +
+      'Read it accordingly: <b>a knot of genes is reproducible, an island’s exact membership is not</b> — ' +
+      'the island memberships above were drawn once, from this run. ' +
+      'Measured on a ' + s.sample.toLocaleString('en') + '-gene sample, k=' + k + '. ' +
+      'This is canvas against canvas, so it does not compare with the figure above, ' +
+      'which is canvas against the full space.';
+  }).catch(function (err) {
+    console.warn('stability.json not loaded: ' + err.message);
+  });
 })();
 </script>
 </body>
