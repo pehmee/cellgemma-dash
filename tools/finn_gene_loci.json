@@ -1,0 +1,652 @@
+{
+ "source": "Ensembl REST (rest.ensembl.org / grch37.rest.ensembl.org)",
+ "fetched_utc": "2026-12-10T00:23:22Z",
+ "note": "Gene spans only. This file says where a gene is, not which variants matter in it, and carries no pathogenicity information.",
+ "n_genes": 28,
+ "genes": {
+  "AGA": {
+   "gene": "AGA",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "4",
+     "start": 177430127,
+     "end": 177442450,
+     "strand": -1,
+     "ensembl_id": "ENSG00000038002",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "4",
+     "start": 178351924,
+     "end": 178363657,
+     "strand": -1,
+     "ensembl_id": "ENSG00000038002",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "aspartylglucosaminidase [Source:HGNC Symbol;Acc:HGNC:318]",
+   "biotype": "protein_coding"
+  },
+  "CSTB": {
+   "gene": "CSTB",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "21",
+     "start": 43772511,
+     "end": 43776608,
+     "strand": -1,
+     "ensembl_id": "ENSG00000160213",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "21",
+     "start": 45192393,
+     "end": 45196326,
+     "strand": -1,
+     "ensembl_id": "ENSG00000160213",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "cystatin B [Source:HGNC Symbol;Acc:HGNC:2482]",
+   "biotype": "protein_coding"
+  },
+  "AIRE": {
+   "gene": "AIRE",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "21",
+     "start": 44285838,
+     "end": 44298648,
+     "strand": 1,
+     "ensembl_id": "ENSG00000160224",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "21",
+     "start": 45705721,
+     "end": 45718531,
+     "strand": 1,
+     "ensembl_id": "ENSG00000160224",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "autoimmune regulator [Source:HGNC Symbol;Acc:HGNC:360]",
+   "biotype": "protein_coding"
+  },
+  "PPT1": {
+   "gene": "PPT1",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "1",
+     "start": 40072710,
+     "end": 40097267,
+     "strand": -1,
+     "ensembl_id": "ENSG00000131238",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "1",
+     "start": 40538379,
+     "end": 40563375,
+     "strand": -1,
+     "ensembl_id": "ENSG00000131238",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "palmitoyl-protein thioesterase 1 [Source:HGNC Symbol;Acc:HGNC:9325]",
+   "biotype": "protein_coding"
+  },
+  "CLN3": {
+   "gene": "CLN3",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "16",
+     "start": 28474111,
+     "end": 28495575,
+     "strand": -1,
+     "ensembl_id": "ENSG00000188603",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "16",
+     "start": 28477974,
+     "end": 28503333,
+     "strand": -1,
+     "ensembl_id": "ENSG00000261832",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "CLN3 lysosomal/endosomal transmembrane protein, battenin [Source:HGNC Symbol;Acc:HGNC:2074]",
+   "biotype": "protein_coding"
+  },
+  "CLN5": {
+   "gene": "CLN5",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "13",
+     "start": 76990660,
+     "end": 77063028,
+     "strand": 1,
+     "ensembl_id": "ENSG00000102805",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "13",
+     "start": 77564795,
+     "end": 77576652,
+     "strand": 1,
+     "ensembl_id": "ENSG00000102805",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "CLN5 lysosomal BMP synthase [Source:HGNC Symbol;Acc:HGNC:2076]",
+   "biotype": "protein_coding"
+  },
+  "BCS1L": {
+   "gene": "BCS1L",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "2",
+     "start": 218658764,
+     "end": 218668759,
+     "strand": 1,
+     "ensembl_id": "ENSG00000074582",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "2",
+     "start": 219523487,
+     "end": 219528166,
+     "strand": 1,
+     "ensembl_id": "ENSG00000074582",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "BCS1 ubiquinol-cytochrome c reductase complex chaperone [Source:HGNC Symbol;Acc:HGNC:1020]",
+   "biotype": "protein_coding"
+  },
+  "TRIM37": {
+   "gene": "TRIM37",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "17",
+     "start": 58982633,
+     "end": 59106921,
+     "strand": -1,
+     "ensembl_id": "ENSG00000108395",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "17",
+     "start": 57059999,
+     "end": 57184282,
+     "strand": -1,
+     "ensembl_id": "ENSG00000108395",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "tripartite motif containing 37 [Source:HGNC Symbol;Acc:HGNC:7523]",
+   "biotype": "protein_coding"
+  },
+  "NPHS1": {
+   "gene": "NPHS1",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "19",
+     "start": 35825372,
+     "end": 35869287,
+     "strand": -1,
+     "ensembl_id": "ENSG00000161270",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "19",
+     "start": 36316866,
+     "end": 36360189,
+     "strand": -1,
+     "ensembl_id": "ENSG00000161270",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "NPHS1 adhesion molecule, nephrin [Source:HGNC Symbol;Acc:HGNC:7908]",
+   "biotype": "protein_coding"
+  },
+  "SLC26A2": {
+   "gene": "SLC26A2",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "5",
+     "start": 149960748,
+     "end": 149993455,
+     "strand": 1,
+     "ensembl_id": "ENSG00000155850",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "5",
+     "start": 149340300,
+     "end": 149373018,
+     "strand": 1,
+     "ensembl_id": "ENSG00000155850",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "solute carrier family 26 member 2 [Source:HGNC Symbol;Acc:HGNC:10994]",
+   "biotype": "protein_coding"
+  },
+  "POLG": {
+   "gene": "POLG",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "15",
+     "start": 89305198,
+     "end": 89334972,
+     "strand": -1,
+     "ensembl_id": "ENSG00000140521",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "15",
+     "start": 89859534,
+     "end": 89878092,
+     "strand": -1,
+     "ensembl_id": "ENSG00000140521",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "DNA polymerase gamma, catalytic subunit [Source:HGNC Symbol;Acc:HGNC:9179]",
+   "biotype": "protein_coding"
+  },
+  "CHCHD10": {
+   "gene": "CHCHD10",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "22",
+     "start": 23765834,
+     "end": 23767982,
+     "strand": -1,
+     "ensembl_id": "ENSG00000250479",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "22",
+     "start": 24108021,
+     "end": 24110630,
+     "strand": -1,
+     "ensembl_id": "ENSG00000250479",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "coiled-coil-helix-coiled-coil-helix domain containing 10 [Source:HGNC Symbol;Acc:HGNC:15559]",
+   "biotype": "protein_coding"
+  },
+  "C9ORF72": {
+   "gene": "C9ORF72",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "9",
+     "start": 27535640,
+     "end": 27573895,
+     "strand": -1,
+     "ensembl_id": "ENSG00000147894",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "9",
+     "start": 27546544,
+     "end": 27573864,
+     "strand": -1,
+     "ensembl_id": "ENSG00000147894",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "C9orf72-SMCR8 complex subunit [Source:HGNC Symbol;Acc:HGNC:28337]",
+   "biotype": "protein_coding"
+  },
+  "RS1": {
+   "gene": "RS1",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "X",
+     "start": 18639688,
+     "end": 18672108,
+     "strand": -1,
+     "ensembl_id": "ENSG00000102104",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "X",
+     "start": 18658030,
+     "end": 18690229,
+     "strand": -1,
+     "ensembl_id": "ENSG00000102104",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "retinoschisin 1 [Source:HGNC Symbol;Acc:HGNC:10457]",
+   "biotype": "protein_coding"
+  },
+  "CLRN1": {
+   "gene": "CLRN1",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "3",
+     "start": 150926163,
+     "end": 150972727,
+     "strand": -1,
+     "ensembl_id": "ENSG00000163646",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "3",
+     "start": 150643950,
+     "end": 150690786,
+     "strand": -1,
+     "ensembl_id": "ENSG00000163646",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "clarin 1 [Source:HGNC Symbol;Acc:HGNC:12605]",
+   "biotype": "protein_coding"
+  },
+  "TYK2": {
+   "gene": "TYK2",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "19",
+     "start": 10350528,
+     "end": 10380608,
+     "strand": -1,
+     "ensembl_id": "ENSG00000105397",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "19",
+     "start": 10461209,
+     "end": 10491352,
+     "strand": -1,
+     "ensembl_id": "ENSG00000105397",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "tyrosine kinase 2 [Source:HGNC Symbol;Acc:HGNC:12440]",
+   "biotype": "protein_coding"
+  },
+  "PCSK9": {
+   "gene": "PCSK9",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "1",
+     "start": 55039445,
+     "end": 55064852,
+     "strand": 1,
+     "ensembl_id": "ENSG00000169174",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "1",
+     "start": 55505221,
+     "end": 55530525,
+     "strand": 1,
+     "ensembl_id": "ENSG00000169174",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "proprotein convertase subtilisin/kexin type 9 [Source:HGNC Symbol;Acc:HGNC:20001]",
+   "biotype": "protein_coding"
+  },
+  "ANGPTL3": {
+   "gene": "ANGPTL3",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "1",
+     "start": 62597464,
+     "end": 62607699,
+     "strand": 1,
+     "ensembl_id": "ENSG00000132855",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "1",
+     "start": 63063158,
+     "end": 63071830,
+     "strand": 1,
+     "ensembl_id": "ENSG00000132855",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "angiopoietin like 3 [Source:HGNC Symbol;Acc:HGNC:491]",
+   "biotype": "protein_coding"
+  },
+  "APOC3": {
+   "gene": "APOC3",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "11",
+     "start": 116827019,
+     "end": 116835254,
+     "strand": 1,
+     "ensembl_id": "ENSG00000110245",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "11",
+     "start": 116700422,
+     "end": 116703788,
+     "strand": 1,
+     "ensembl_id": "ENSG00000110245",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "apolipoprotein C3 [Source:HGNC Symbol;Acc:HGNC:610]",
+   "biotype": "protein_coding"
+  },
+  "IFIH1": {
+   "gene": "IFIH1",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "2",
+     "start": 162267074,
+     "end": 162318684,
+     "strand": -1,
+     "ensembl_id": "ENSG00000115267",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "2",
+     "start": 163123589,
+     "end": 163175213,
+     "strand": -1,
+     "ensembl_id": "ENSG00000115267",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "interferon induced with helicase C domain 1 [Source:HGNC Symbol;Acc:HGNC:18873]",
+   "biotype": "protein_coding"
+  },
+  "SLC30A8": {
+   "gene": "SLC30A8",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "8",
+     "start": 116950273,
+     "end": 117176714,
+     "strand": 1,
+     "ensembl_id": "ENSG00000164756",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "8",
+     "start": 117962512,
+     "end": 118188953,
+     "strand": 1,
+     "ensembl_id": "ENSG00000164756",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "solute carrier family 30 member 8 [Source:HGNC Symbol;Acc:HGNC:20303]",
+   "biotype": "protein_coding"
+  },
+  "IL33": {
+   "gene": "IL33",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "9",
+     "start": 6215136,
+     "end": 6281596,
+     "strand": 1,
+     "ensembl_id": "ENSG00000137033",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "9",
+     "start": 6215805,
+     "end": 6257983,
+     "strand": 1,
+     "ensembl_id": "ENSG00000137033",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "interleukin 33 [Source:HGNC Symbol;Acc:HGNC:16028]",
+   "biotype": "protein_coding"
+  },
+  "GPR75": {
+   "gene": "GPR75",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "2",
+     "start": 53852752,
+     "end": 53860160,
+     "strand": -1,
+     "ensembl_id": "ENSG00000119737",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "2",
+     "start": 54080050,
+     "end": 54087126,
+     "strand": -1,
+     "ensembl_id": "ENSG00000119737",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "G protein-coupled receptor 75 [Source:HGNC Symbol;Acc:HGNC:4526]",
+   "biotype": "protein_coding"
+  },
+  "SLCO1B1": {
+   "gene": "SLCO1B1",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "12",
+     "start": 21127862,
+     "end": 21298065,
+     "strand": 1,
+     "ensembl_id": "ENSG00000134538",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "12",
+     "start": 21284136,
+     "end": 21392180,
+     "strand": 1,
+     "ensembl_id": "ENSG00000134538",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "solute carrier organic anion transporter family member 1B1 [Source:HGNC Symbol;Acc:HGNC:10959]",
+   "biotype": "protein_coding"
+  },
+  "CYP2C19": {
+   "gene": "CYP2C19",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "10",
+     "start": 94762536,
+     "end": 94922264,
+     "strand": 1,
+     "ensembl_id": "ENSG00000165841",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "10",
+     "start": 96447911,
+     "end": 96613017,
+     "strand": 1,
+     "ensembl_id": "ENSG00000165841",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "cytochrome P450 family 2 subfamily C member 19 [Source:HGNC Symbol;Acc:HGNC:2621]",
+   "biotype": "protein_coding"
+  },
+  "CYP2D6": {
+   "gene": "CYP2D6",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "22",
+     "start": 42120962,
+     "end": 42131727,
+     "strand": -1,
+     "ensembl_id": "ENSG00000100197",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "22",
+     "start": 42522501,
+     "end": 42526908,
+     "strand": -1,
+     "ensembl_id": "ENSG00000100197",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "cytochrome P450 family 2 subfamily D member 6 (gene/pseudogene) [Source:HGNC Symbol;Acc:HGNC:2625]",
+   "biotype": "protein_coding"
+  },
+  "DPYD": {
+   "gene": "DPYD",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "1",
+     "start": 97077743,
+     "end": 97995000,
+     "strand": -1,
+     "ensembl_id": "ENSG00000188641",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "1",
+     "start": 97543299,
+     "end": 98386605,
+     "strand": -1,
+     "ensembl_id": "ENSG00000188641",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "dihydropyrimidine dehydrogenase [Source:HGNC Symbol;Acc:HGNC:3012]",
+   "biotype": "protein_coding"
+  },
+  "TPMT": {
+   "gene": "TPMT",
+   "assemblies": {
+    "GRCh38": {
+     "chrom": "6",
+     "start": 18128311,
+     "end": 18155348,
+     "strand": -1,
+     "ensembl_id": "ENSG00000137364",
+     "assembly_name": "GRCh38"
+    },
+    "GRCh37": {
+     "chrom": "6",
+     "start": 18128542,
+     "end": 18155305,
+     "strand": -1,
+     "ensembl_id": "ENSG00000137364",
+     "assembly_name": "GRCh37"
+    }
+   },
+   "description": "thiopurine S-methyltransferase [Source:HGNC Symbol;Acc:HGNC:12014]",
+   "biotype": "protein_coding"
+  }
+ }
+}
