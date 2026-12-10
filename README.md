@@ -99,6 +99,60 @@ Running MYC at 700 and 6000 tokens keeps the **direction** of every programme
 the erythroid effect (+0.26 → +0.53). The biology survives truncation; the numbers are
 budget-dependent. 700 is used throughout, and is also what fits a ZeroGPU window.
 
+## M6 — FinnGemma Lab
+
+`web/finnish.html`. Four Finnish-genetics features on the same model: founder
+loss-of-function with a compound rescue screen, FinnGen protective-knockout mimicry,
+the panels' geometry in the gene space, and a pharmacogenetic difference vector.
+The three gene panels, the compound SMILES and the reversal score are reused from
+`cellgemma-studio` (see [NOTICE](NOTICE)); no gene list was written from memory.
+
+All 28 named genes are single tokens in the model's vocabulary. Two of the four
+features came back negative, and the page leads with that rather than burying it.
+
+| | measured |
+|---|---|
+| Founder-KO pairs **not** resolved beyond re-sampling noise | **4 of 9** — incl. `PPT1`/`CLN3`, `CLN3`/`CLN5`, `TYK2`/`IFIH1` |
+| Functional groups that cluster in the gene space (p<0.01) | **0 of 6** — only lipid reaches p=0.044 |
+| Own-group nearest-neighbour slots, all groups | **0 of 380** |
+| PGx difference vectors above the noise floor | **0 of 5**, mean S/N **0.90** |
+| Signature genes a rescue score actually matched | median **1 of 14** |
+
+Two of those deserve spelling out, because both were nearly reported as results.
+
+**The baseline shift is not negligible.** A run reports `predicted − control` =
+`shift + residual`, where the shift is the dataset's mean-global term. It cancels
+only for genes named in *both* runs being compared; a gene named in one contributes
+its full shift. The k562 shift vector has an L2 norm of **3.60**, and two k562 runs
+differ by about the same amount — so a naive difference between two knockdowns is
+mostly a difference in which genes got named. Everything in M6 is therefore computed
+on the residual (`bake/14_baseline_shift.py`), which is zero for an unnamed gene by
+construction. This departs from `cellgemma-studio`, which scores the raw LFC.
+
+**The PGx feature's own premise fails its test.** The combined perturbation is built
+the way the studio builds it, by concatenating a drug block and a knockdown block
+into one prompt. That is not a trained format, so it was measured before being shown:
+adding a pharmacogene knockdown moves the response *less* than re-rolling the seed on
+the drug alone (mean S/N 0.90, 0 of 5 above the floor). The page says so in its
+headline and reports the per-gene numbers as a negative control.
+
+The rescue screen's weakness is structural: signatures come from `k562` and the
+compounds from `tahoe`, and those gene spaces share only **30** of ~350 named genes.
+Running the knockdowns on the compounds' own dataset would fix it; that has not been
+done.
+
+```
+bake/  11 GPU runs (46) -> 12 geometry + permutation null -> 13 scoring
+       14 baseline shift -> 15 overlay for the CellAtlas UE plugin
+       finn_jobs.py   the one definition of the workload, shared with colab/
+colab/ finngemma_colab.ipynb + make_bundle.py — the same 46 runs on an A100
+```
+
+`colab/` exists to move the batch off the local GPU. It imports `server/core.py`
+itself rather than reimplementing it, so a Colab run and a local run are the same
+computation. It does **not** unlock the other eleven datasets: those are missing
+baseline cells in the model's `controls_sample.json`, which is data, not compute.
+
 ## The Space
 
 `space/` is a private Hugging Face Space, `jan1k/cellgemma-atlas`, on ZeroGPU.

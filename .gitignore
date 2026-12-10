@@ -10,6 +10,17 @@ artifacts/
 # Raw model outputs kept only so a reporting bug does not cost GPU minutes twice.
 web/data/_control_runs.json
 
+# Regenerated in seconds with no GPU from files already in the Hub cache.
+web/data/_baseline_shift.json
+
+# web/data/_finn_runs.json is deliberately NOT ignored despite the underscore:
+# it is 46 minutes of temperature-0.7 sampling and the provenance for every
+# number on web/finnish.html, which cites it by name. Re-running it elsewhere
+# does not reproduce it byte for byte.
+
 __pycache__/
 *.pyc
 .DS_Store
+
+# Build artifact: colab/make_bundle.py regenerates it from the tracked sources.
+colab/finngemma_bundle.zip

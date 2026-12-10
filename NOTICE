@@ -53,6 +53,41 @@ Data files DERIVED FROM the model, and so also covered by its license:
       this repository; regenerate them with `bake/`)
     - `web/data/examples.json`, `controls.json`, `specificity.json` — recorded
       outputs of the model
+    - `web/data/_finn_runs.json`, `finn_lab.json` — recorded outputs of the
+      model for M6 (FinnGemma Lab), and scores computed from them
+    - `web/data/finn_geometry.json` — cosine geometry and permutation statistics
+      computed from `model.embed_tokens.weight`
+
+
+================================================================================
+M6 "FinnGemma Lab"  —  material reused from cellgemma-studio
+================================================================================
+
+`web/finnish.html`, `bake/11_finnish_runs.py`, `bake/12_finnish_geometry.py`,
+`bake/13_finnish_analysis.py`, `bake/finn_jobs.py` and `colab/` make up M6.
+
+The following are reused from this same author's `cellgemma-studio` project and
+carry this project's copyright and Apache-2.0 grant. They are listed because the
+provenance is not visible in the files themselves, and because the gene panels
+are curated content whose accuracy matters more than the code around them:
+
+  - the three curated gene panels — Finnish disease heritage, FinnGen protective
+    loss-of-function, and Finnish pharmacogenomics — from
+    `backend/cellgemma_core/finnish_genomics.py`, together with their Finnish
+    and English disease names and population-enrichment notes
+  - the compound identities, mechanisms and canonical SMILES, from
+    `backend/cellgemma_core/datasets.py`
+  - the CMap-style disease-reversal score (`score_disease_reversal`) and the
+    top-|LFC| signature extraction, from `backend/routers/rescue.py`,
+    reimplemented here in `bake/13_finnish_analysis.py` and mirrored in
+    JavaScript in `web/finnish.html`
+  - the concatenated two-perturbation prompt `drug_text \n Gene knockdown: ...`,
+    from `backend/routers/finngemma_pgx.py`
+
+  Changed here: the studio presents the concatenated prompt's difference vector
+  as a result. It is not a prompt format the model was trained on, so this
+  project measures it against the same drug re-sampled at another seed before
+  showing it, and reports the comparison on the page either way.
 
 
 ================================================================================

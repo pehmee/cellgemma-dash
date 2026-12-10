@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 pehmee -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinnGemma Lab — CellGemma Atlas</title>
+<style>
+  :root {
+    --bg: #05070a; --panel: #0a0e15;
+    --ink: #f2ede4; --dim: #8b93a7; --faint: #222a38;
+    --up: #ff9a5a; --down: #5ab6ff; --accent: #8e93ff;
+    --good: #6ee7a8; --bad: #ff7a7a;
+    --line: rgba(242,237,228,0.1);
+    --heritage: #f43f5e; --protective: #10b981; --pgx: #ec4899;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  a { color: var(--dim); text-decoration: none; }
+  a:hover { color: var(--ink); }
+  .mono { font-family: ui-monospace, monospace; }
+
+  /* masthead */
+  .top {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    padding: 26px 0 18px; border-bottom: 1px solid var(--line);
+  }
+  .top .mark { font: 900 15px/1 "Arial Black", Arial, sans-serif; letter-spacing: 0.02em; }
+  .top .sub { color: var(--dim); font-size: 13px; }
+  .top .spacer { flex: 1 1 auto; }
+  .pill {
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--dim);
+    border: 1px solid var(--faint); border-radius: 999px; padding: 6px 10px;
+  }
+  .pill.ready { color: var(--good); border-color: rgba(110,231,168,0.35); }
+  .pill.busy { color: var(--accent); border-color: rgba(142,147,255,0.4); }
+  .pill.err { color: var(--up); border-color: rgba(255,154,90,0.4); }
+
+  /* hero */
+  .hero { padding: 48px 0 8px; }
+  .hero h1 { font-size: clamp(30px, 5.2vw, 60px); line-height: 1.03; max-width: 22ch; }
+  .hero h1 em { font-style: normal; color: var(--heritage); }
+  .lede { color: var(--dim); font-size: clamp(15px, 1.5vw, 19px); max-width: 64ch; margin: 24px 0 0; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .frame {
+    margin: 30px 0 0; max-width: 70ch; border-left: 2px solid var(--accent);
+    padding: 2px 0 2px 18px; color: var(--dim); font-size: 15px;
+  }
+  .frame b { color: var(--ink); font-weight: 600; }
+
+  /* standing constraints */
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+           background: var(--line); border: 1px solid var(--line); border-radius: 10px;
+           overflow: hidden; margin: 38px 0 0; }
+  @media (max-width: 860px) { .strip { grid-template-columns: repeat(2, 1fr); } }
+  .strip > div { background: var(--panel); padding: 17px 18px; }
+  .strip .k { font: 600 10px/1.1 ui-monospace, monospace; letter-spacing: 0.1em;
+              text-transform: uppercase; color: var(--dim); }
+  .strip .v { font: 800 23px/1.15 ui-sans-serif, sans-serif; margin: 9px 0 5px;
+              letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .strip .n { font-size: 12.5px; color: var(--dim); line-height: 1.45; }
+
+  /* nav */
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 34px 0 0; padding-bottom: 6px; }
+  .nav a {
+    font: 600 11.5px/1 ui-monospace, monospace; letter-spacing: 0.07em;
+    text-transform: uppercase; border: 1px solid var(--faint);
+    border-radius: 999px; padding: 9px 13px;
+  }
+  .nav a:hover { border-color: var(--dim); }
+
+  section { padding: 76px 0 0; }
+  section > .kick {
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--dim); margin-bottom: 14px;
+  }
+  section > h2 { font-size: clamp(23px, 3vw, 34px); max-width: 26ch; line-height: 1.1; }
+  .intro { color: var(--dim); max-width: 72ch; margin: 18px 0 0; font-size: 15.5px; }
+  .intro strong, .intro b { color: var(--ink); font-weight: 600; }
+  .caveat {
+    margin: 22px 0 0; max-width: 74ch; border-left: 2px solid var(--up);
+    padding: 2px 0 2px 18px; color: var(--dim); font-size: 14.5px;
+  }
+  .caveat b { color: var(--ink); font-weight: 600; }
+
+  /* gene chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 28px 0 0; }
+  .chips button {
+    cursor: pointer; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--faint); border-radius: 8px; padding: 9px 12px;
+    font: 600 13px/1.15 ui-monospace, monospace; text-align: left;
+    display: flex; flex-direction: column; gap: 4px; min-width: 112px; max-width: 180px;
+  }
+  .chips button:hover { border-color: var(--dim); }
+  .chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chips button[aria-pressed=true] small { color: rgba(5,7,10,0.65); }
+  .chips button small { font: 400 10.5px/1.25 ui-sans-serif, sans-serif; color: var(--dim);
+                        letter-spacing: 0; }
+  .chips button i { display: block; width: 100%; height: 2px; border-radius: 2px; }
+  .chips button:disabled { opacity: 0.35; cursor: default; }
+
+  /* detail */
+  .detail { margin: 26px 0 0; border: 1px solid var(--line); border-radius: 12px;
+            background: var(--panel); overflow: hidden; }
+  .detail .head { padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+  .detail .head h3 { font-size: 21px; }
+  .detail .head .fi { color: var(--dim); font-size: 14px; margin-top: 5px; }
+  .detail .head .note { color: var(--dim); font-size: 13.5px; margin-top: 12px; max-width: 78ch; }
+  .detail .cols { display: grid; grid-template-columns: 1fr 1.25fr; }
+  @media (max-width: 940px) { .detail .cols { grid-template-columns: 1fr; } }
+  .detail .cols > div { padding: 22px 24px 26px; }
+  .detail .cols > div + div { border-left: 1px solid var(--line); }
+  @media (max-width: 940px) { .detail .cols > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+  .detail h4 { font: 600 10.5px/1 ui-monospace, monospace; letter-spacing: 0.11em;
+               text-transform: uppercase; color: var(--dim); margin: 0 0 13px; }
+  .detail h4 + h4 { margin-top: 26px; }
+
+  .meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--dim);
+          font: 400 12px/1.5 ui-monospace, monospace; margin: 0 0 18px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  th { font: 600 10px/1.2 ui-monospace, monospace; letter-spacing: 0.08em;
+       text-transform: uppercase; color: var(--dim); }
+  td.num, th.num { text-align: right; font-family: ui-monospace, monospace;
+                   font-variant-numeric: tabular-nums; }
+  td.g { font-family: ui-monospace, monospace; font-size: 12px; }
+  .u { color: var(--up); } .d { color: var(--down); }
+  tr.vehicle td { background: rgba(255,154,90,0.07); }
+  tr.vehicle td:first-child b::after {
+    content: "VEHICLE"; margin-left: 9px; font: 600 9px/1 ui-monospace, monospace;
+    letter-spacing: 0.1em; color: var(--up); border: 1px solid rgba(255,154,90,0.4);
+    border-radius: 999px; padding: 3px 6px; vertical-align: 1px;
+  }
+  .bar { display: inline-block; width: 86px; height: 7px; background: var(--faint);
+         border-radius: 4px; position: relative; vertical-align: middle; }
+  .bar span { position: absolute; top: 0; height: 7px; border-radius: 4px; }
+  .empty { color: var(--dim); font-style: italic; }
+
+  .tag { font: 600 9.5px/1 ui-monospace, monospace; letter-spacing: 0.09em;
+         text-transform: uppercase; border-radius: 999px; padding: 4px 8px;
+         border: 1px solid var(--faint); color: var(--dim); white-space: nowrap; }
+  .tag.no { color: var(--bad); border-color: rgba(255,122,122,0.4); }
+  .tag.yes { color: var(--good); border-color: rgba(110,231,168,0.4); }
+  .tag.weak { color: var(--up); border-color: rgba(255,154,90,0.4); }
+
+  /* verdict */
+  .verdict { margin: 32px 0 0; border: 1px solid var(--line); border-radius: 12px;
+             background: var(--panel); padding: 28px 26px; }
+  .verdict .hd { font: 600 10.5px/1 ui-monospace, monospace; letter-spacing: 0.13em;
+                 text-transform: uppercase; color: var(--dim); }
+  .verdict .big { font: 800 clamp(21px,2.7vw,31px)/1.18 ui-sans-serif, sans-serif;
+                  letter-spacing: -0.02em; margin: 15px 0 0; max-width: 34ch; }
+  .verdict .big.no { color: var(--bad); } .verdict .big.yes { color: var(--good); }
+  .verdict p { color: var(--dim); font-size: 14.5px; max-width: 76ch; margin: 16px 0 0; }
+  .verdict p b { color: var(--ink); font-weight: 600; }
+  .snrow { display: grid; grid-template-columns: 178px 1fr 92px; gap: 14px;
+           align-items: center; margin-top: 11px; font: 400 12.5px/1.3 ui-monospace, monospace;
+           color: var(--dim); }
+  @media (max-width: 620px) { .snrow { grid-template-columns: 120px 1fr 70px; } }
+  .snrow .track { height: 11px; background: #111823; border-radius: 6px; overflow: hidden; }
+  .snrow .track i { display: block; height: 11px; border-radius: 6px; }
+  .snrow .v { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* geometry canvas */
+  .stagewrap { position: relative; margin: 30px 0 0; border: 1px solid var(--line);
+               border-radius: 12px; overflow: hidden; background: #04060a; }
+  #geo { display: block; width: 100%; height: 520px; cursor: crosshair; }
+  @media (max-width: 700px) { #geo { height: 380px; } }
+  .glegend { position: absolute; left: 18px; top: 16px; display: flex; gap: 14px;
+             flex-wrap: wrap; font: 600 10.5px/1 ui-monospace, monospace;
+             letter-spacing: 0.05em; color: var(--dim); pointer-events: none;
+             max-width: calc(100% - 36px); }
+  .glegend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px;
+               margin-right: 6px; vertical-align: -1px; }
+  .tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+         background: rgba(5,7,10,0.95); border: 1px solid var(--faint); border-radius: 7px;
+         padding: 9px 11px; font: 400 12px/1.5 ui-monospace, monospace; white-space: nowrap;
+         transform: translate(12px, -50%); z-index: 5; }
+  .tip b { color: var(--ink); font-size: 13px; }
+
+  .runbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 24px 0 0; }
+  .runbar button {
+    cursor: pointer; font: 700 12px/1 ui-monospace, monospace; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--bg); background: var(--ink);
+    border: 0; border-radius: 8px; padding: 12px 17px;
+  }
+  .runbar button:disabled { opacity: 0.35; cursor: default; }
+  .runbar .hint { color: var(--dim); font-size: 12.5px; max-width: 70ch; }
+
+  footer { margin: 90px 0 0; padding: 30px 0 70px; border-top: 1px solid var(--line);
+           color: var(--dim); font-size: 13px; }
+  footer p { max-width: 80ch; }
+  footer b { color: var(--ink); font-weight: 600; }
+  .loading { color: var(--dim); font: 600 11px/1 ui-monospace, monospace;
+             letter-spacing: 0.1em; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="top">
+    <span class="mark">FINNGEMMA LAB</span>
+    <span class="sub">M6 &middot; v1.0 &middot; Finland's founder genetics in a virtual cell</span>
+    <span class="spacer"></span>
+    <a href="index.html">the atlas</a>
+    <a href="lab.html">perturbation lab</a>
+    <span class="pill" id="status">CHECKING…</span>
+  </div>
+
+  <div class="hero">
+    <h1>Finland's founder genes, run through a <em>virtual cell</em>.</h1>
+    <p class="lede">
+      The Finnish population bottleneck left a short, unusually clean list of genes:
+      <strong>15</strong> disease-heritage founder genes, <strong>8</strong> protective
+      loss-of-function alleles enriched by FinnGen, and <strong>5</strong> pharmacogenes
+      whose Finnish allele frequencies are acted on clinically. CellGemma has a single
+      token for each human gene, so all <strong>28</strong> are things the model can be
+      asked about directly. This page asks, and reports what came back &mdash;
+      including where the answer was indistinguishable from noise.
+    </p>
+    <p class="frame">
+      <b>What this is.</b> CellGemma models cell-level transcriptomic responses to
+      perturbations. Everything below is a research hypothesis about a cell line, generated
+      by a statistical model of perturbation screens. None of it is clinical diagnostics,
+      none of it concerns any individual, and no result here is evidence about a patient.
+    </p>
+
+    <div class="strip">
+      <div>
+        <div class="k">gene vocabulary</div>
+        <div class="v">28 / 28</div>
+        <div class="n">All 28 named genes are single tokens in the model's
+          <span class="mono" id="s-genes">19 881</span>-gene vocabulary. Nothing here is
+          spelled out or approximated by a neighbour.</div>
+      </div>
+      <div>
+        <div class="k">baseline cells</div>
+        <div class="v">2 of 13</div>
+        <div class="n">The repo ships 13 decoders but baseline cells for only
+          <b class="mono">k562</b> and <b class="mono">tahoe</b>. Every knockdown here runs
+          in K562 &mdash; an erythroleukemia line.</div>
+      </div>
+      <div>
+        <div class="k">token budget</div>
+        <div class="v">700</div>
+        <div class="n">Every run is cut off mid-list at 700 tokens. The decoder takes
+          <span class="mono">rank</span>, <span class="mono">len(up)</span> and
+          <span class="mono">len(down)</span> as inputs, so the budget is part of the method.</div>
+      </div>
+      <div>
+        <div class="k">noise floor</div>
+        <div class="v" id="s-noise">&mdash;</div>
+        <div class="n">Jaccard overlap of the <i>same</i> founder knockdown re-sampled at
+          another seed. Nothing on this page counts as a result unless it beats this.</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <a href="#heritage">1 &nbsp;Founder LoF &amp; rescue</a>
+      <a href="#protective">2 &nbsp;Protective KO mimicry</a>
+      <a href="#geometry">3 &nbsp;Gene atlas geometry</a>
+      <a href="#pgx">4 &nbsp;Pharmacogenetic contrast</a>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section id="heritage">
+    <div class="kick">Feature 1 &middot; in-silico founder LoF &amp; rescue screen</div>
+    <h2>Silence a founder gene, then look for something that undoes it.</h2>
+    <p class="intro">
+      Each of the 15 Finnish disease-heritage genes is silenced as a CRISPRi knockdown, and
+      the model's differential-expression answer is read as a cellular stress and pathway
+      response. The <strong>top 14 genes by |LFC|</strong> then become a disease signature,
+      and every compound in the library is scored for reversing it &mdash; the CMap-style
+      reversal score, positive when a compound opposes the signature.
+      <strong>DMSO vehicle is scored alongside the drugs</strong>, and its rank is the honest
+      test of whether the ranking means anything.
+    </p>
+    <p class="caveat">
+      <b>Where this bites.</b> AGU, the three neuronal ceroid lipofuscinoses, GRACILE and
+      MIRAS are diseases of neurons, liver and kidney. The only knockdown-capable baseline
+      cells in this repo are K562, an erythroleukemia line, so what is modelled is
+      <b>what losing this gene does to a leukemia cell</b> &mdash; not what it does in a
+      neuron. The rescue half is weaker still: the drug runs come from <b>tahoe</b>, a
+      different dataset with a different decoder and a different gene space, so a signature
+      from K562 is scored against drug responses measured elsewhere. The gene-space overlap
+      is given below. Read the rankings as a method demonstration, not as drug leads.
+    </p>
+    <div class="verdict" id="h-noise" style="margin-top:28px">
+      <div class="hd">which founder genes the model actually tells apart</div>
+      <div class="big"><span class="loading">MEASURING…</span></div>
+    </div>
+    <div class="chips" id="h-chips"><span class="loading">LOADING RUNS…</span></div>
+    <div class="detail" id="h-detail" hidden></div>
+    <div id="h-evidence"></div>
+    <div class="runbar">
+      <button id="h-run" disabled>Run this knockdown live</button>
+      <span class="hint" id="h-runhint">Needs the GPU API. ~60 s per run; the compound
+        library is already recorded, so one live knockdown re-scores the whole screen.</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="protective">
+    <div class="kick">Feature 2 &middot; FinnGen protective knockout mimicry</div>
+    <h2>Nature's own protective mutation, as a target for a small molecule.</h2>
+    <p class="intro">
+      FinnGen's flagship finding is that some loss-of-function alleles enriched in Finland
+      make people <em>healthier</em>: partial <span class="mono">TYK2</span> loss lowers
+      autoimmune risk, <span class="mono">PCSK9</span> and <span class="mono">ANGPTL3</span>
+      loss lower cardiovascular risk. So the question inverts. Instead of asking which
+      compound reverses a disease signature, ask which compound
+      <strong>reproduces</strong> the protective knockout &mdash; the same scoring machinery
+      with the target signature's sign flipped.
+    </p>
+    <p class="caveat">
+      <b>Where this bites.</b> <span class="mono">TYK2</span> and
+      <span class="mono">IFIH1</span> act in lymphocytes; <span class="mono">PCSK9</span>,
+      <span class="mono">ANGPTL3</span> and <span class="mono">APOC3</span> act in
+      hepatocytes; <span class="mono">SLC30A8</span> acts in pancreatic beta cells. All eight
+      are knocked down in K562 regardless, because it is one of the two cell types available.
+      A high mimicry score here says two transcriptional answers point the same way in a
+      leukemia cell. It does not say a compound reproduces the allele's protection.
+    </p>
+    <div class="chips" id="p-chips"><span class="loading">LOADING RUNS…</span></div>
+    <div class="detail" id="p-detail" hidden></div>
+    <div id="p-evidence"></div>
+    <div class="runbar">
+      <button id="p-run" disabled>Run this knockout live</button>
+      <span class="hint" id="p-runhint">Needs the GPU API. ~60 s per run.</span>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="geometry">
+    <div class="kick">Feature 3 &middot; where the Finnish panels sit in the model's geometry</div>
+    <h2>Does a shared organelle put genes in the same place?</h2>
+    <p class="intro">
+      All 28 genes have a position in the model's learned 2560-dimensional gene space.
+      &ldquo;These genes cluster&rdquo; is a claim, so it gets a number and a null: each
+      functional group's <strong>mean pairwise cosine</strong> is compared against
+      <strong id="g-nperm">40 000</strong> random panels of exactly the same size, drawn from
+      the same 19 881 genes. The output is a z-score, an empirical p, and a verdict that is
+      allowed to be negative.
+    </p>
+    <div class="stagewrap">
+      <canvas id="geo" role="img"
+        aria-label="The 19,881-gene atlas with the 28 Finnish panel genes lit up and coloured by functional group"></canvas>
+      <div class="glegend" id="glegend"></div>
+      <div class="tip" id="gtip"></div>
+    </div>
+    <p class="caveat">
+      <b>What the picture can and cannot show.</b> The projection keeps only
+      <b id="g-ret">&mdash;</b> of each Finnish gene's 20 true nearest neighbours. A tight
+      knot on this canvas is worth looking at; two genes drawn far apart are <b>not</b>
+      evidence that they are far apart. Every number in the table is computed in the full
+      space, never from the picture.
+    </p>
+    <table id="g-table">
+      <thead><tr>
+        <th>Functional group</th><th class="num">n</th><th class="num">mean cos</th>
+        <th class="num">random panel</th><th class="num">z</th><th class="num">p</th>
+        <th>verdict</th><th class="num">own-group<br>neighbours</th>
+      </tr></thead>
+      <tbody><tr><td colspan="8" class="loading">LOADING…</td></tr></tbody>
+    </table>
+    <p class="intro" id="g-finding"></p>
+    <h2 style="font-size:20px;margin-top:52px">What each gene's neighbours actually are</h2>
+    <p class="intro">
+      The nearest neighbours, in the full space, of every panel gene. This is the test that
+      matters, and it is the one that explains the table above.
+    </p>
+    <table id="g-neigh">
+      <thead><tr>
+        <th>Gene</th><th>Panel</th><th class="num">3D kept</th>
+        <th>8 nearest neighbours in the model's gene space</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- 4 -->
+  <section id="pgx">
+    <div class="kick">Feature 4 &middot; Finnish pharmacogenetics as a difference vector</div>
+    <h2>A drug on a slow-metaboliser background &mdash; if the prompt can carry it.</h2>
+    <p class="intro">
+      <span class="mono">SLCO1B1</span> c.521T&gt;C sits at roughly 20&nbsp;% in Finland and
+      raises statin-myopathy risk; <span class="mono">DPYD</span> and
+      <span class="mono">TPMT</span> deficiency are screened for clinically before
+      fluoropyrimidines and thiopurines. The in-silico version is a difference vector:
+      <span class="mono">LFC(drug + gene KO) &minus; LFC(drug)</span> on the same control
+      cell. The combined perturbation is built the way cellgemma-studio builds it &mdash;
+      the drug block and the knockdown block concatenated into one prompt.
+      <strong>That is not a format the model was trained on</strong>, so before the
+      difference vector is shown as a result, it has to beat the same drug re-sampled at a
+      different seed.
+    </p>
+    <div class="verdict" id="pgx-verdict">
+      <div class="hd">the measurement that decides this feature</div>
+      <div class="big"><span class="loading">MEASURING…</span></div>
+    </div>
+    <table id="pgx-table" style="margin-top:34px">
+      <thead><tr>
+        <th>Pharmacogene</th><th>Finnish relevance</th><th class="num">&Vert;difference&Vert;</th>
+        <th class="num">vs noise</th><th class="num">cosine to<br>drug alone</th><th>reading</th>
+      </tr></thead>
+      <tbody><tr><td colspan="6" class="loading">LOADING…</td></tr></tbody>
+    </table>
+    <p class="intro" id="pgx-note"></p>
+    <h2 style="font-size:20px;margin-top:52px">The genes that moved most, when they moved</h2>
+    <p class="intro" id="pgx-shift-note"></p>
+    <table id="pgx-shift">
+      <thead><tr>
+        <th>Pharmacogene</th><th>Genes with the largest shift vs the drug alone</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <footer>
+    <p>
+      <b>Method.</b> <span class="mono">google/cellgemma-e4b</span>, Stage 1 generation plus
+      the per-dataset Stage 2 MLP decoder. Every number on this page is copied from a
+      recorded run; the run files are <span class="mono">web/data/_finn_runs.json</span>
+      (raw predictions), <span class="mono">finn_lab.json</span> (scores) and
+      <span class="mono">finn_geometry.json</span> (geometry), produced by
+      <span class="mono">bake/11&ndash;13_finnish_*.py</span>. Sampling temperature 0.7,
+      seed 11 unless a second seed is named, 700-token budget, baseline cell index 0.
+      The three gene panels, the compound SMILES, and the reversal and mimicry scoring come
+      from <span class="mono">cellgemma-studio</span>
+      (<span class="mono">cellgemma_core/finnish_genomics.py</span>,
+      <span class="mono">cellgemma_core/datasets.py</span>,
+      <span class="mono">routers/rescue.py</span>,
+      <span class="mono">routers/finngemma_pgx.py</span>); no gene list or structure on this
+      page was written from memory.
+    </p>
+    <p style="margin-top:16px">
+      Apache&nbsp;2.0 &middot; Copyright&nbsp;(c)&nbsp;2026 pehmee &middot; portions derived
+      from the google/cellgemma-e4b model card example code, see NOTICE.
+    </p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var API = location.origin;
+  var S = { geo: null, lab: null, atlas: null, apiReady: false };
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function sign(v, d) { return (v > 0 ? '+' : '') + Number(v).toFixed(d === undefined ? 3 : d); }
+  function setStatus(t, c) { var s = el('status'); s.textContent = t; s.className = 'pill ' + (c || ''); }
+  function b64(b) { var s = atob(b), o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) { o[i] = s.charCodeAt(i); } return o; }
+  function i16(b) { var y = b64(b); return new Int16Array(y.buffer, y.byteOffset, y.byteLength / 2); }
+  function mean(a) { if (!a.length) { return 0; } var s = 0; for (var i = 0; i < a.length; i++) { s += a[i]; } return s / a.length; }
+
+  /* ---- curated panel metadata, from cellgemma-studio finnish_genomics.py ---- */
+  var HERITAGE = [
+    ['AGA', 'Aspartyyliglukosaminuria (AGU)', 'Lysosomal', 'Fin-major founder mutation, ~1:18 500 in Finland; more than 98 % of Finnish cases.'],
+    ['CSTB', 'Unverricht–Lundborgin epilepsia (EPM1)', 'Neurological', 'The most common progressive myoclonus epilepsy worldwide, strongly enriched in Finland (~1:20 000).'],
+    ['AIRE', 'APECED (APS-1)', 'Autoimmune', 'R257X Fin-major founder variant, ~1:25 000 in Finland.'],
+    ['PPT1', 'INCL, Haltia–Santavuoren tauti', 'Lysosomal', 'Fin-major R122W, ~1:20 000 live births in Finland.'],
+    ['CLN3', 'JNCL, Battenin tauti', 'Lysosomal', 'The classic Nordic and Finnish lysosomal storage disorder.'],
+    ['CLN5', 'Suomalainen myöhäisinfantiili NCL', 'Lysosomal', 'Fin-major Y392X founder mutation, enriched in Ostrobothnia.'],
+    ['BCS1L', 'GRACILE-oireyhtymä', 'Mitochondrial', 'S78G founder mutation almost exclusive to Finland, ~1:47 000.'],
+    ['TRIM37', 'Mulibrey-nanismi', 'Developmental', 'Fin-major founder mutation; the majority of global cases are Finnish, ~1:37 000.'],
+    ['NPHS1', 'Synnynnäinen nefroottinen oireyhtymä (CNF)', 'Renal', 'Fin-major and Fin-minor mutations, ~1:8 200 in Finland.'],
+    ['SLC26A2', 'Diastrofinen dysplasia (DTD)', 'Skeletal', 'Fin-major splice mutation, ~1:33 000; carrier rate above 1 in 70.'],
+    ['POLG', 'MIRAS, mitokondriaalinen ataksia', 'Mitochondrial', 'W748S founder allele, ~1:125 carrier frequency in Finland.'],
+    ['CHCHD10', 'Jokelan tyypin motoneuronitauti (SMAJ)', 'Mitochondrial', 'G66V Finnish founder mutation, enriched in North Karelia.'],
+    ['C9ORF72', 'Suomalainen ALS ja FTD', 'Neurological', 'The highest global prevalence is Finnish: around 46 % of familial ALS.'],
+    ['RS1', 'X-linkitetty retinoskiisi (XLRS)', 'Retinal', 'Three Finnish founder mutations in the Pori, Oulu and Satakunta clusters, ~1:17 000 males.'],
+    ['CLRN1', 'Usherin oireyhtymä tyyppi III', 'Retinal', 'Y176X Fin-major accounts for more than 40 % of Finnish Usher syndrome.']
+  ];
+  var PROTECTIVE = [
+    ['TYK2', 'Autoimmuunitaudit: MS, psoriasis, nivelreuma, IBD', 'Autoimmune', 'FinnGen’s flagship protective target: partial TYK2 loss of function lowers autoimmune risk without severe immunodeficiency.'],
+    ['PCSK9', 'Sepelvaltimotauti ja LDL-kolesteroli', 'Cardiometabolic', 'The canonical genetics-to-drug validation: loss of function lowers LDL-C and cardiovascular events.'],
+    ['ANGPTL3', 'Triglyseridit, LDL ja sydäninfarkti', 'Cardiometabolic', 'Loss-of-function alleles enriched in Finland confer a lifelong favourable lipid profile.'],
+    ['APOC3', 'Hypertriglyseridemia ja valtimotauti', 'Cardiometabolic', 'Loss of function accelerates clearance of triglyceride-rich lipoproteins.'],
+    ['IFIH1', 'Tyypin 1 diabetes ja autoimmuunireaktiot', 'Autoimmune', 'FinnGen-validated protective loss of function that attenuates hyperactive dsRNA interferon signalling (MDA5).'],
+    ['SLC30A8', 'Tyypin 2 diabetes, beetasolusuoja', 'Metabolic', 'A landmark Finnish and Icelandic discovery: zinc transporter ZnT8 loss of function protects against type 2 diabetes.'],
+    ['IL33', 'Astma ja allerginen tulehdus', 'Autoimmune', 'Rare loss of function lowers circulating eosinophils and asthma risk.'],
+    ['GPR75', 'Lihavuus ja metabolinen oireyhtymä', 'Metabolic', 'Rare loss-of-function variants are associated with lower BMI and better metabolic health.']
+  ];
+  var PGX_META = {
+    SLCO1B1: 'Statiinien maksakuljettaja OATP1B1. c.521T>C (*5) on Suomessa poikkeuksellisen yleinen, noin 20 %, ja nostaa statiinimyopatian riskiä.',
+    CYP2C19: 'Klopidogreelin, PPI- ja SSRI-lääkkeiden metabolia. Suomalainen *2 ja *17 -vaihtelu muuttaa esilääkkeiden aktivaatiota.',
+    CYP2D6: 'Noin neljänneksen lääkkeistä metaboloiva maksaentsyymi. Suomessa sekä hitaat (*4) että ultranopeat duplikaatiot.',
+    DPYD: 'Fluoropyrimidiinien hajotus, 5-FU ja kapesitabiini. Vaje aiheuttaa vakavan sytostaattitoksisuuden ja seulotaan kliinisesti.',
+    TPMT: 'Tiopuriinien metabolia, atsatiopriini ja 6-MP. Puutteellinen aktiivisuus altistaa luuydinsuppressiolle.'
+  };
+  var CATCOLOR = {
+    Lysosomal: '#f43f5e', Neurological: '#a855f7', Autoimmune: '#10b981',
+    Mitochondrial: '#f59e0b', Developmental: '#38bdf8', Renal: '#06b6d4',
+    Skeletal: '#06b6d4', Retinal: '#8b5cf6', Cardiometabolic: '#38bdf8',
+    Metabolic: '#14b8a6'
+  };
+  var DRUGNAME = {
+    panobinostat: ['Panobinostat', 'pan-HDAC inhibitor', '0.5 uM'],
+    vorinostat: ['Vorinostat', 'HDAC inhibitor, class I/II', '1.0 uM'],
+    bortezomib: ['Bortezomib', '26S proteasome inhibitor', '0.1 uM'],
+    rapamycin: ['Sirolimus (Rapamycin)', 'mTORC1 inhibitor', '0.5 uM'],
+    ruxolitinib: ['Ruxolitinib', 'JAK1/2 inhibitor', '1.0 uM'],
+    dexamethasone: ['Dexamethasone', 'glucocorticoid receptor agonist', '1.0 uM'],
+    decitabine: ['Decitabine', 'DNMT inhibitor', '1.0 uM'],
+    venetoclax: ['Venetoclax', 'BCL-2 selective inhibitor', '1.0 uM'],
+    alpelisib: ['Alpelisib', 'PI3K-alpha inhibitor', '1.0 uM'],
+    olaparib: ['Olaparib', 'PARP1/2 inhibitor', '5.0 uM'],
+    dmso: ['DMSO', 'vehicle control', '0.1 %']
+  };
+
+  /* ---- scoring, mirroring bake/13_finnish_analysis.py exactly ---- */
+  function reversal(target, drugMap) {
+    var wsum = 0, tw = 0, rescued = 0, matched = 0, details = [];
+    var dv = [], pv = [], orig = [], resid = [];
+    for (var i = 0; i < target.length; i++) {
+      var g = target[i].gene, d = target[i].disease_lfc;
+      if (!(g in drugMap)) {
+        details.push({ gene: g, disease_lfc: d, drug_lfc: 0, rescued: false, in_drug_run: false });
+        continue;
+      }
+      matched++;
+      var p = drugMap[g];
+      if (d * p < -0.005) { rescued++; }
+      var oppose = d >= 0 ? -1 : 1, w = Math.max(0.1, Math.abs(d));
+      wsum += Math.tanh(p * oppose * 2.5) * w; tw += w;
+      orig.push(Math.abs(d)); resid.push(Math.abs(d + p)); dv.push(d); pv.push(p);
+      details.push({ gene: g, disease_lfc: d, drug_lfc: p, rescued: d * p < -0.005, in_drug_run: true });
+    }
+    var score = tw > 0 ? Math.max(-100, Math.min(100, wsum / tw * 100)) : 0;
+    var cos = 0;
+    if (dv.length) {
+      var dot = 0, na = 0, nb = 0;
+      for (var k = 0; k < dv.length; k++) { dot += dv[k] * pv[k]; na += dv[k] * dv[k]; nb += pv[k] * pv[k]; }
+      var den = Math.sqrt(na) * Math.sqrt(nb);
+      cos = den > 1e-8 ? -dot / den : 0;
+    }
+    var ob = mean(orig), mr = mean(resid);
+    return {
+      reversal_score: Math.round(score * 100) / 100, matched_genes: matched,
+      rescued_genes: rescued, rescue_rate: matched ? rescued / matched : 0,
+      residual_reduction_pct: ob > 1e-8 ? Math.round((ob - mr) / ob * 10000) / 100 : 0,
+      cosine_reversal: Math.round(cos * 10000) / 10000, gene_details: details
+    };
+  }
+
+  /* ---- shared renderers for features 1 and 2 ---- */
+  function chipHTML(rows, have, cur) {
+    return rows.map(function (r) {
+      var g = r[0], col = CATCOLOR[r[2]] || '#8b93a7';
+      var ok = have.indexOf(g) >= 0;
+      return '<button type="button" data-g="' + g + '" aria-pressed="' +
+        (g === cur ? 'true' : 'false') + '"' +
+        (ok ? '' : ' disabled title="not recorded yet"') +
+        '><i style="background:' + col + '"></i>' + g +
+        '<small>' + esc(r[1]) + '</small></button>';
+    }).join('');
+  }
+
+  function metaRow(r) {
+    return [
+      ['dataset', 'k562 &middot; cell 0'], ['genes up', r.n_up], ['genes down', r.n_down],
+      ['placed on atlas', r.n_placed], ['budget', '700 tok'],
+      ['generation', (r.generate_seconds || 0) + ' s']
+    ].map(function (p) { return p[0] + ' <b>' + p[1] + '</b>'; }).join('');
+  }
+
+  function sigTable(sig) {
+    var top = Math.abs(sig.length ? sig[0].disease_lfc : 1) || 1;
+    return '<table><thead><tr><th>Signature gene</th><th class="num">LFC</th><th></th></tr></thead><tbody>' +
+      sig.map(function (s) {
+        var w = Math.min(1, Math.abs(s.disease_lfc) / top) * 43;
+        return '<tr><td class="g ' + (s.disease_lfc > 0 ? 'u' : 'd') + '">' + s.gene + '</td>' +
+          '<td class="num ' + (s.disease_lfc > 0 ? 'u' : 'd') + '">' + sign(s.disease_lfc, 3) + '</td>' +
+          '<td><span class="bar"><span style="' +
+          (s.disease_lfc > 0 ? 'left:43px;background:var(--up)' : 'right:43px;background:var(--down)') +
+          ';width:' + w.toFixed(1) + 'px"></span></span></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function progTable(progs) {
+    if (!progs || !progs.length) {
+      return '<p class="empty">No curated programme was moved by at least three genes.</p>';
+    }
+    return '<table><thead><tr><th>Transcriptional programme</th><th class="num">touched</th>' +
+      '<th class="num">mean LFC</th><th>coherence</th></tr></thead><tbody>' +
+      progs.map(function (p) {
+        return '<tr><td><b>' + esc(p.program) + '</b></td>' +
+          '<td class="num">' + p.n_moved + '/' + p.program_size + '</td>' +
+          '<td class="num ' + (p.mean_lfc > 0 ? 'u' : 'd') + '">' + sign(p.mean_lfc, 3) + '</td>' +
+          '<td class="mono" style="font-size:11.5px;color:var(--dim)">' + p.n_up + '↑ ' +
+          p.n_down + '↓ ' + (p.coherence >= 0.6 ? 'coherent' : 'mixed') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function rankTable(ranked, key, label) {
+    var max = 0;
+    ranked.forEach(function (r) { max = Math.max(max, Math.abs(r[key])); });
+    max = max || 1;
+    return '<table><thead><tr><th>Compound</th><th class="num">' + label +
+      '</th><th></th><th class="num">concordant<br>genes</th></tr></thead><tbody>' +
+      ranked.map(function (r) {
+        var dn = DRUGNAME[r.drug] || [r.drug, '', ''];
+        var v = r[key], w = Math.abs(v) / max * 43;
+        var nm = r.matched_genes || 0;
+        var hits = (r.rescued_genes !== undefined ? r.rescued_genes : r.concordant_genes) || 0;
+        return '<tr' + (r.drug === 'dmso' ? ' class="vehicle"' : '') + '>' +
+          '<td><b>' + esc(dn[0]) + '</b><div style="color:var(--dim);font-size:11.5px">' +
+          esc(dn[1]) + ' &middot; ' + dn[2] + '</div></td>' +
+          '<td class="num ' + (v > 0 ? 'u' : 'd') + '">' + sign(v, 2) + '</td>' +
+          '<td><span class="bar"><span style="' +
+          (v > 0 ? 'left:43px;background:var(--up)' : 'right:43px;background:var(--down)') +
+          ';width:' + w.toFixed(1) + 'px"></span></span></td>' +
+          '<td class="num">' + hits + ' / ' + nm + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  /* How much evidence a reversal/mimicry score is standing on. The signature comes
+     from a k562 run and the compounds from tahoe, and those two gene spaces barely
+     overlap, so most signature genes are absent from the compound run entirely and
+     the score is computed over whatever survives. Without this number the ranking
+     looks far more solid than it is. */
+  function evidenceBox(stats, space, what) {
+    if (!stats) { return ''; }
+    var sh = space ? space.shared : null;
+    return '<div class="verdict" style="margin-top:30px"><div class="hd">' +
+      'how much evidence each ' + what + ' score stands on</div>' +
+      '<div class="big no">The median score is computed from <b>' +
+      stats.median_matched.toFixed(0) + ' of ' + stats.signature_size +
+      '</b> signature genes.</div>' +
+      '<p>A signature is the knockdown’s top ' + stats.signature_size +
+      ' genes by |LFC|, taken from a <b>k562</b> run. The compounds were run on ' +
+      '<b>tahoe</b>. Those two datasets name about 350 genes each and share only <b>' +
+      (sh === null ? '—' : sh) + '</b> of them, so most signature genes never ' +
+      'appear in the compound run and drop out of the score silently.</p>' +
+      '<p>For <b>' + stats.n_thin + ' of ' + stats.n_total + '</b> genes here, the ' +
+      'winning compound matched <b>three or fewer</b> signature genes. A ' + what +
+      ' score built on one gene is not the same object as one built on six, and the ' +
+      'ranking should not be read as if it were. The per-gene <i>concordant genes</i> ' +
+      'column in each table gives the real denominator.</p>' +
+      '<p><b>What would fix it:</b> running the knockdowns on the same dataset as the ' +
+      'compounds, so the signature and the screen share a gene space. That is a ' +
+      'different set of runs, not a different score, and it has not been done here.</p>' +
+      '</div>';
+  }
+
+  function vehicleLine(r, what) {
+    if (r.vehicle_rank === null || r.vehicle_rank === undefined) { return ''; }
+    var top3 = r.vehicle_rank <= 3;
+    return '<p class="caveat" style="margin-top:22px"><b>The vehicle control.</b> DMSO scores ' +
+      '<b>' + sign(r.vehicle_score, 2) + '</b> and ranks <b>' + r.vehicle_rank + ' of ' +
+      r.n_candidates + '</b>. ' + (top3
+        ? 'That is inside the top three, so for this gene the ranking is <b>not separating a ' +
+          'compound from its solvent</b>, and the leader must not be read as a ' + what + '.'
+        : 'It sits below the compounds, which is the minimum this screen has to clear.') + '</p>';
+  }
+
+  function renderDetail(host, meta, row, mode) {
+    var key = mode === 'rescue' ? 'reversal_score' : 'mimicry_score';
+    var label = mode === 'rescue' ? 'reversal' : 'mimicry';
+    var live = row._live ? ' <span class="tag yes">LIVE RUN</span>' : '';
+    host.hidden = false;
+    host.innerHTML =
+      '<div class="head"><h3>' + row.gene + ' knockdown' + live + '</h3>' +
+      '<div class="fi">' + esc(meta ? meta[1] : '') + '</div>' +
+      '<div class="note">' + esc(meta ? meta[3] : '') + '</div></div>' +
+      '<div class="cols"><div>' +
+      '<div class="meta">' + metaRow(row) + '</div>' +
+      '<h4>disease signature &mdash; top 14 by |LFC|</h4>' + sigTable(row.signature) +
+      '<h4>programmes the model moved</h4>' + progTable(row.programs) +
+      '</div><div>' +
+      '<h4>' + (mode === 'rescue'
+        ? 'compound screen &mdash; reversal of that signature'
+        : 'compound screen &mdash; mimicry of that knockout') + '</h4>' +
+      rankTable(row.ranked, key, label) +
+      vehicleLine(row, mode === 'rescue' ? 'rescue' : 'mimic') +
+      '</div></div>';
+  }
+
+  /* ---- canvas for feature 3 ---- */
+  var cv = el('geo'), ctx = cv.getContext('2d');
+  var bg = document.createElement('canvas'), bctx = bg.getContext('2d');
+  var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, side = 0, xy = null, pts = [], hover = -1;
+
+  function measure() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, cv.clientWidth); H = Math.max(300, cv.clientHeight);
+    cv.width = bg.width = Math.round(W * dpr); cv.height = bg.height = Math.round(H * dpr);
+    side = Math.min(W * 0.92, H * 0.92); cx = W / 2; cy = H / 2;
+  }
+  function px(i) { return cx + (xy[i * 2] / 32767) * side / 2; }
+  function py(i) { return cy - (xy[i * 2 + 1] / 32767) * side / 2; }
+
+  function paintBG() {
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.clearRect(0, 0, W, H);
+    bctx.fillStyle = 'rgba(96,110,135,0.42)';
+    for (var i = 0; i < S.atlas.n; i++) { bctx.fillRect(px(i) - 0.55, py(i) - 0.55, 1.1, 1.1); }
+  }
+
+  function renderGeo() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(bg, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var k;
+    ctx.globalCompositeOperation = 'lighter';
+    for (k = 0; k < pts.length; k++) {
+      ctx.beginPath(); ctx.arc(pts[k].x, pts[k].y, 9, 0, 6.2832);
+      ctx.fillStyle = pts[k].glow; ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (k = 0; k < pts.length; k++) {
+      var q = pts[k];
+      ctx.beginPath(); ctx.arc(q.x, q.y, 3.4, 0, 6.2832);
+      ctx.fillStyle = q.color; ctx.fill();
+      ctx.font = '600 10.5px ui-monospace, monospace';
+      ctx.fillStyle = k === hover ? '#f2ede4' : 'rgba(242,237,228,0.5)';
+      ctx.fillText(q.gene, q.x + 7, q.y + 3.5);
+    }
+    if (hover >= 0) {
+      ctx.strokeStyle = '#f2ede4'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(pts[hover].x, pts[hover].y, 11, 0, 6.2832); ctx.stroke();
+    }
+  }
+
+  function buildPts() {
+    var idx = {}, i;
+    for (i = 0; i < S.atlas.symbols.length; i++) { idx[S.atlas.symbols[i]] = i; }
+    var groupColor = {};
+    S.geo.groups.forEach(function (g) { groupColor[g.id] = g.color; });
+    pts = [];
+    S.geo.genes.forEach(function (g) {
+      var j = idx[g.gene];
+      if (j === undefined) { return; }
+      var col = groupColor[g.group] ||
+        (g.panel === 'pgx' ? '#ec4899' : g.panel === 'protective' ? '#10b981' : '#8b93a7');
+      var h = col.replace('#', '');
+      pts.push({
+        gene: g.gene, i: j, x: px(j), y: py(j), color: col,
+        glow: 'rgba(' + parseInt(h.substring(0, 2), 16) + ',' +
+          parseInt(h.substring(2, 4), 16) + ',' + parseInt(h.substring(4, 6), 16) + ',0.17)'
+      });
+    });
+  }
+
+  cv.addEventListener('pointermove', function (ev) {
+    if (!pts.length) { return; }
+    var r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    var best = -1, bd = 15 * 15;
+    for (var k = 0; k < pts.length; k++) {
+      var dx = pts[k].x - mx, dy = pts[k].y - my, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = k; }
+    }
+    if (best !== hover) { hover = best; renderGeo(); }
+    var tip = el('gtip');
+    if (best >= 0) {
+      var g = null;
+      S.geo.genes.forEach(function (x) { if (x.gene === pts[best].gene) { g = x; } });
+      tip.innerHTML = '<b>' + pts[best].gene + '</b><br>' + (g
+        ? g.neighbours.slice(0, 4).map(function (n) {
+            return n.gene + ' ' + n.cosine.toFixed(3);
+          }).join('<br>') : '');
+      tip.style.left = pts[best].x + 'px'; tip.style.top = pts[best].y + 'px';
+      tip.style.opacity = '1';
+    } else { tip.style.opacity = '0'; }
+  });
+  cv.addEventListener('pointerleave', function () {
+    el('gtip').style.opacity = '0'; if (hover !== -1) { hover = -1; renderGeo(); }
+  });
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (!S.atlas || !S.geo) { return; }
+      measure(); paintBG(); buildPts(); renderGeo();
+    }, 180);
+  });
+
+  /* ---- feature 3 ---- */
+  function renderGeometry() {
+    var G = S.geo;
+    el('g-nperm').textContent = G.n_perm.toLocaleString('en-US');
+    el('g-ret').textContent = (G.mean_3d_retention_all * 100).toFixed(0) + ' %';
+    el('s-genes').textContent = G.n_genes.toLocaleString('en-US');
+
+    el('glegend').innerHTML = G.groups.map(function (g) {
+      return '<span><i style="background:' + g.color + '"></i>' + g.label.toUpperCase() + '</span>';
+    }).join('');
+
+    el('g-table').querySelector('tbody').innerHTML = G.groups.map(function (g) {
+      var cls = g.verdict === 'clusters' ? 'yes' : g.verdict === 'weak' ? 'weak' : 'no';
+      return '<tr>' +
+        '<td><b style="color:' + g.color + '">' + esc(g.label) + '</b>' +
+        '<div class="g" style="color:var(--dim);margin-top:4px">' + g.genes.join(' ') + '</div>' +
+        '<div style="color:var(--dim);font-size:12px;margin-top:5px;max-width:34ch">' +
+        esc(g.why) + '</div></td>' +
+        '<td class="num">' + g.n + '</td>' +
+        '<td class="num">' + sign(g.observed_cosine, 4) + '</td>' +
+        '<td class="num" style="color:var(--dim)">' + sign(g.null_mean, 4) +
+        '<br><span style="font-size:11px">&plusmn;' + g.null_sd.toFixed(4) + '</span></td>' +
+        '<td class="num">' + sign(g.z, 2) + '</td>' +
+        '<td class="num">' + g.p_empirical.toFixed(4) + '</td>' +
+        '<td><span class="tag ' + cls + '">' + g.verdict + '</span></td>' +
+        '<td class="num">' + g.in_group_neighbours + ' / ' + g.neighbours_checked +
+        '<div style="font-size:11px;color:var(--dim)">chance ' +
+        (g.chance_rate * 100).toFixed(3) + ' %</div></td></tr>';
+    }).join('');
+
+    var clustered = G.groups.filter(function (g) { return g.verdict === 'clusters'; });
+    var weak = G.groups.filter(function (g) { return g.verdict === 'weak'; });
+    var tot = 0, checked = 0;
+    G.groups.forEach(function (g) { tot += g.in_group_neighbours; checked += g.neighbours_checked; });
+    var best = G.groups.slice().sort(function (a, b) { return b.z - a.z; })[0];
+
+    el('g-finding').innerHTML =
+      '<strong>The finding is negative, and it is the expected one.</strong> ' +
+      (clustered.length === 0
+        ? 'Not one functional group is tighter than random panels of its own size at p below 0.01'
+        : clustered.length + ' of ' + G.groups.length + ' groups cluster') +
+      (weak.length ? ', and only <b>' + esc(weak[0].label) + '</b> reaches p below 0.05 (z ' +
+        sign(weak[0].z, 2) + ', p ' + weak[0].p_empirical.toFixed(3) + ')' : '') +
+      '. Across all ' + G.groups.length + ' groups, <b>' + tot + ' of ' + checked +
+      '</b> nearest-neighbour slots are filled by another member of the same group. ' +
+      'This is what the rest of this atlas already measured: <strong>the embeddings encode ' +
+      'co-expression, not gene function</strong>. Four lysosomal founder genes are not ' +
+      'co-expressed merely because they share an organelle, so they do not sit together, and ' +
+      'nothing is broken. ' +
+      (weak.length ? 'The one group that does move &mdash; <b>' + esc(weak[0].label) +
+        '</b>, <span class="mono">' + weak[0].genes.join(', ') + '</span> &mdash; is the one ' +
+        'group whose members are transcribed together in a single tissue rather than merely ' +
+        'acting on a single pathway. That is the geometry being consistent with itself, not ' +
+        'an exception to it. ' : '') +
+      'The tightest group overall is <b>' + esc(best.label) + '</b> at z ' + sign(best.z, 2) +
+      '; treat any ordering below z 2.5 as unranked.';
+
+    var PANEL_LBL = { heritage: 'heritage', protective: 'protective', pgx: 'pharmacogene' };
+    el('g-neigh').querySelector('tbody').innerHTML = G.genes.map(function (g) {
+      return '<tr><td><b>' + g.gene + '</b></td>' +
+        '<td><span class="tag" style="color:' +
+        (g.panel === 'heritage' ? 'var(--heritage)'
+          : g.panel === 'protective' ? 'var(--protective)' : 'var(--pgx)') +
+        '">' + PANEL_LBL[g.panel] + '</span></td>' +
+        '<td class="num">' + (g.retention_3d * 100).toFixed(0) + ' %</td>' +
+        '<td class="g">' + g.neighbours.map(function (n) {
+          return '<span style="' + (n.finnish ? 'color:var(--accent)' : 'color:var(--dim)') +
+            '">' + n.gene + '</span> <span style="color:#4a5262">' + n.cosine.toFixed(3) +
+            '</span>';
+        }).join('&nbsp; ') + '</td></tr>';
+    }).join('');
+
+    measure(); paintBG(); buildPts(); renderGeo();
+  }
+
+  /* ---- feature 4 ---- */
+  function renderPgx() {
+    var P = S.lab.pgx;
+    var host = el('pgx-verdict');
+    if (!P || !P.verdict) {
+      host.innerHTML = '<div class="hd">not measured</div>' +
+        '<div class="big">The pharmacogenetic runs are not recorded yet.</div>';
+      return;
+    }
+    var v = P.verdict, ok = v.is_signal;
+    var scale = Math.max(v.signal_max, v.noise_max) || 1;
+    function row(lbl, val, col) {
+      return '<div class="snrow"><span>' + lbl + '</span><span class="track"><i style="width:' +
+        Math.min(100, val / scale * 100).toFixed(1) + '%;background:' + col +
+        '"></i></span><span class="v">' + val.toFixed(1) + '</span></div>';
+    }
+    host.innerHTML =
+      '<div class="hd">the measurement that decides this feature</div>' +
+      '<div class="big ' + (ok ? 'yes' : 'no') + '">' +
+      (ok ? 'The difference vector clears the noise floor.'
+          : 'The difference vector does not clear the noise floor.') + '</div>' +
+      '<p>Re-sampling the same drug at a different seed moves the response vector by ' +
+      '<b>' + v.noise_mean.toFixed(1) + '</b> on average and up to <b>' +
+      v.noise_max.toFixed(1) + '</b>. Adding a pharmacogene knockdown to the prompt moves it ' +
+      'by <b>' + v.signal_mean.toFixed(1) + '</b> on average (' + v.signal_min.toFixed(1) +
+      ' to ' + v.signal_max.toFixed(1) + '). <b>' + v.n_above_noise_max + ' of ' + v.n_genes +
+      '</b> pharmacogenes exceed the largest re-sampling difference, and mean ' +
+      'signal-to-noise is <b>' + v.mean_signal_to_noise.toFixed(2) + '&times;</b>.</p>' +
+      '<p>' + (ok
+        ? 'So the concatenated prompt does carry the knockdown: the shift it produces is ' +
+          'larger than the model’s own run-to-run variation, and the difference vector is ' +
+          'shown below as a result. It remains an untrained prompt format, so the magnitudes ' +
+          'are not calibrated against any measured drug–gene interaction.'
+        : 'So what the difference vector mostly measures is the model sampling a different ' +
+          'list, not a pharmacogenetic interaction. <b>The per-gene numbers below are ' +
+          'reported as a negative control, not as a result</b>, and no ordering among them ' +
+          'should be read as one pharmacogene mattering more than another.') + '</p>' +
+      (P.combo_self_noise ? row('combo, two seeds', P.combo_self_noise.diff_norm, 'var(--faint)') : '') +
+      row('drug alone, two seeds', v.noise_mean, 'var(--dim)') +
+      P.genes.map(function (g) {
+        return row('+ ' + g.gene + ' knockdown', g.diff_norm,
+          g.above_noise ? 'var(--good)' : 'var(--up)');
+      }).join('');
+
+    el('pgx-table').querySelector('tbody').innerHTML = P.genes.map(function (g) {
+      return '<tr><td><b>' + g.gene + '</b><div style="color:var(--dim);font-size:11.5px">' +
+        DRUGNAME.rapamycin[0] + ' ' + DRUGNAME.rapamycin[2] +
+        ' &middot; tahoe &middot; cell 0</div></td>' +
+        '<td style="max-width:38ch;color:var(--dim);font-size:12.5px">' +
+        esc(PGX_META[g.gene] || '') + '</td>' +
+        '<td class="num">' + g.diff_norm.toFixed(2) + '</td>' +
+        '<td class="num">' + (g.signal_to_noise === null ? '&mdash;'
+          : g.signal_to_noise.toFixed(2) + '×') + '</td>' +
+        '<td class="num">' + sign(g.cosine, 3) + '</td>' +
+        '<td><span class="tag ' + (g.above_noise ? 'yes' : 'no') + '">' +
+        (g.above_noise ? 'above noise' : 'within noise') + '</span></td></tr>';
+    }).join('');
+
+    var cross = P.combo_cross || [];
+    var cmin = null;
+    cross.forEach(function (c) { if (cmin === null || c.diff_norm < cmin) { cmin = c.diff_norm; } });
+    el('pgx-note').innerHTML =
+      'The drug is <b>' + DRUGNAME.rapamycin[0] + '</b> at ' + DRUGNAME.rapamycin[2] +
+      ' on <span class="mono">tahoe</span>, cell 0 &mdash; the pairing cellgemma-studio uses ' +
+      'for <span class="mono">SLCO1B1</span>. The hepatic decoder where these five genes ' +
+      'actually matter (<span class="mono">hepg2</span>) ships without baseline cells, so the ' +
+      'contrast runs in a cancer-cell-line context instead. ' +
+      (cmin !== null ? 'Two <i>different</i> pharmacogene knockdowns in the same prompt differ ' +
+        'from each other by at least <b>' + cmin.toFixed(1) + '</b>, against a re-sampling ' +
+        'floor of <b>' + v.noise_mean.toFixed(1) + '</b>' +
+        (cmin < v.noise_max ? ', which is <b>below</b> the largest re-sampling difference: ' +
+          'the prompt is not reliably distinguishing which gene was named.' : '.') : '');
+
+    el('pgx-shift-note').innerHTML = !v.is_signal
+      ? 'Listed for completeness, and so a reader can check the claim above. These are the ' +
+        'largest per-gene differences between the combined prompt and the drug alone. Because ' +
+        'the whole vector sits inside the re-sampling floor, individual entries here are ' +
+        '<b>not</b> evidence of a gene-specific drug interaction.'
+      : 'The largest per-gene differences between the combined prompt and the drug alone, on ' +
+        'the same control cell.';
+
+    el('pgx-shift').querySelector('tbody').innerHTML = P.genes.map(function (g) {
+      return '<tr><td><b>' + g.gene + '</b></td><td class="g">' +
+        g.top_shifted.slice(0, 14).map(function (t) {
+          return '<span class="' + (t.delta > 0 ? 'u' : 'd') + '">' + t.gene + '</span>' +
+            '<span style="color:#4a5262"> ' + sign(t.delta, 2) + '</span>';
+        }).join('&nbsp; ') + '</td></tr>';
+    }).join('');
+  }
+
+  function renderNoiseStrip() {
+    var f = S.lab.noise && S.lab.noise.floor;
+    if (!f || f.self_jaccard_up_mean === null || f.self_jaccard_up_mean === undefined) { return; }
+    el('s-noise').textContent = 'J ' + f.self_jaccard_up_mean.toFixed(2);
+  }
+
+  /* The result that governs how features 1 and 2 may be read: re-sampling the same
+     knockdown at another seed already changes the answer a lot, so two different
+     knockdowns have to differ by MORE than that before either can be discussed as
+     its own gene. Several do not. */
+  function renderKoResolution() {
+    var host = el('h-noise');
+    var f = S.lab.noise && S.lab.noise.floor;
+    if (!f || !f.self_jaccard_up_range || f.n_cross_pairs === undefined) {
+      host.innerHTML = '<div class="hd">which founder genes the model actually tells apart</div>' +
+        '<div class="big">The replicate runs are not recorded yet.</div>';
+      return;
+    }
+    var bad = f.indistinct_pairs || [], n = f.n_cross_pairs, k = bad.length;
+    var allBad = k === n, noneBad = k === 0;
+    host.innerHTML =
+      '<div class="hd">which founder genes the model actually tells apart</div>' +
+      '<div class="big ' + (noneBad ? 'yes' : 'no') + '">' +
+      (noneBad
+        ? 'Every knockdown pair tested is resolved beyond the re-sampling floor.'
+        : k + ' of ' + n + ' founder-knockdown pairs are not resolved beyond the ' +
+          'model’s own re-sampling noise.') + '</div>' +
+      '<p>Running the <i>same</i> knockdown again at a different seed already changes the ' +
+      'up-gene list to a Jaccard of only <b>' + f.self_jaccard_up_range[0].toFixed(2) +
+      '&ndash;' + f.self_jaccard_up_range[1].toFixed(2) + '</b>, and moves the response ' +
+      'vector by up to <b>' + f.self_diff_norm_max.toFixed(1) + '</b>. That is the floor. ' +
+      'Two <i>different</i> genes have to differ by more than that before the answer can be ' +
+      'discussed as belonging to one gene rather than the other.</p>' +
+      (noneBad ? '' :
+        '<p><b>These pairs do not clear it:</b></p>' +
+        bad.map(function (p) {
+          return '<div class="snrow"><span>' + p.a + ' vs ' + p.b + '</span>' +
+            '<span class="track"><i style="width:' +
+            Math.min(100, p.jaccard_up / Math.max(0.0001, f.self_jaccard_up_range[1]) * 100).toFixed(1) +
+            '%;background:var(--bad)"></i></span>' +
+            '<span class="v">J ' + p.jaccard_up.toFixed(3) + '</span></div>';
+        }).join('') +
+        '<p>So for those genes the per-gene rescue ranking below is <b>not a per-gene ' +
+        'result</b>. It is the same kind of failure the atlas already records for MYC and ' +
+        'TP53, and it is unsurprising here: the only runnable cell type is K562, where ' +
+        'losing a lysosomal enzyme and losing a mitochondrial polymerase may genuinely ' +
+        'produce a similar generic stress answer. Panels where the pair <i>is</i> resolved ' +
+        'are the ones worth reading gene by gene.</p>' +
+        (allBad ? '' : '<p>The remaining ' + (n - k) + ' of ' + n + ' pairs do clear the ' +
+          'floor, so the model is not simply returning one answer for everything.</p>'));
+  }
+
+  /* ---- the recorded compound library, as gene -> LFC ----
+     Written out in full by bake/13_finnish_analysis.py. A live knockdown is screened
+     against exactly these vectors, so a live ranking is comparable with the recorded
+     ones rather than being scored against a different, smaller gene set. */
+  var DRUG_MAPS = {};
+  function buildDrugMaps() {
+    DRUG_MAPS = S.lab.drug_lfc || {};
+  }
+
+  function wireFeature(prefix, rows, labRows, mode) {
+    var have = labRows.map(function (r) { return r.gene; });
+    var byGene = {}, metaBy = {};
+    labRows.forEach(function (r) { byGene[r.gene] = r; });
+    rows.forEach(function (r) { metaBy[r[0]] = r; });
+    var cur = have[0] || null;
+
+    function draw() {
+      el(prefix + '-chips').innerHTML = chipHTML(rows, have, cur);
+      if (cur && byGene[cur]) { renderDetail(el(prefix + '-detail'), metaBy[cur], byGene[cur], mode); }
+      el(prefix + '-run').disabled = !(cur && S.apiReady);
+      var ev = el(prefix + '-evidence');
+      if (ev && !ev.dataset.done) {
+        ev.innerHTML = evidenceBox(
+          mode === 'rescue' ? S.lab.heritage_match : S.lab.protective_match,
+          S.lab.space, mode === 'rescue' ? 'reversal' : 'mimicry');
+        ev.dataset.done = '1';
+      }
+    }
+    el(prefix + '-chips').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button') : null;
+      if (!b || b.disabled) { return; }
+      cur = b.dataset.g; draw();
+    });
+    el(prefix + '-run').addEventListener('click', function () {
+      if (cur) { runLive(prefix, cur, byGene, mode, draw); }
+    });
+    draw();
+  }
+
+  /* ---- live run: one knockdown on the GPU, re-scored against the recorded library ---- */
+  function runLive(prefix, gene, byGene, mode, draw) {
+    var btn = el(prefix + '-run'), hint = el(prefix + '-runhint');
+    btn.disabled = true;
+    setStatus('RUNNING ON GPU…', 'busy');
+    hint.textContent = 'Generating the differential-expression list for ' + gene +
+      ' on k562. Around 60 s on an RTX 5090.';
+    var t0 = Date.now();
+    fetch(API + '/api/predict', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataset: 'k562', kind: 'crispr', genes: [gene], cell_idx: 0,
+        max_new_tokens: 700, seed: Math.floor(Math.random() * 9000) + 1000
+      })
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) { throw new Error(j.detail || ('HTTP ' + r.status)); }
+        return j;
+      });
+    }).then(function (d) {
+      var map = {};
+      d.atlas.moved.forEach(function (m) { map[m.gene] = m.lfc; });
+      var sig = Object.keys(map).map(function (g) { return { gene: g, disease_lfc: map[g] }; })
+        .sort(function (a, b) { return Math.abs(b.disease_lfc) - Math.abs(a.disease_lfc); })
+        .slice(0, 14);
+      var target = mode === 'rescue' ? sig
+        : sig.map(function (s) { return { gene: s.gene, disease_lfc: -s.disease_lfc }; });
+      var key = mode === 'rescue' ? 'reversal_score' : 'mimicry_score';
+      var ranked = Object.keys(DRUG_MAPS).map(function (did) {
+        var s = reversal(target, DRUG_MAPS[did]);
+        var o = { drug: did, matched_genes: s.matched_genes, gene_details: s.gene_details };
+        o[key] = s.reversal_score;
+        if (mode === 'rescue') { o.rescued_genes = s.rescued_genes; }
+        else { o.concordant_genes = s.rescued_genes; }
+        return o;
+      });
+      ranked.sort(function (a, b) { return b[key] - a[key]; });
+      var vr = null, veh = null;
+      ranked.forEach(function (r, i) { if (r.drug === 'dmso') { vr = i + 1; veh = r; } });
+      byGene[gene] = {
+        gene: gene, signature: sig, ranked: ranked, _live: true,
+        n_up: d.n_up_unique, n_down: d.n_down_unique,
+        n_placed: d.atlas.n_moved_total, generate_seconds: d.generate_seconds,
+        programs: (d.programs || []).slice(0, 5),
+        vehicle_score: veh ? veh[key] : null, vehicle_rank: vr, n_candidates: ranked.length
+      };
+      draw();
+      setStatus('MODEL LOADED', 'ready');
+      hint.textContent = 'Live run of ' + gene + ' took ' +
+        ((Date.now() - t0) / 1000).toFixed(1) + ' s end to end, at a fresh random seed. The ' +
+        'compound library is the recorded one, so this ranking is comparable to the others.';
+    }).catch(function (e) {
+      setStatus('FAILED', 'err');
+      hint.textContent = String(e.message);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  /* ---- boot ---- */
+  Promise.all([
+    fetch('data/finn_geometry.json').then(function (r) { return r.json(); }),
+    fetch('data/finn_lab.json').then(function (r) { return r.json(); }),
+    fetch('data/atlas.json').then(function (r) { return r.json(); })
+  ]).then(function (res) {
+    S.geo = res[0]; S.lab = res[1];
+    xy = i16(res[2].xy2_i16);
+    S.atlas = { n: res[2].n_genes, symbols: res[2].symbols };
+    buildDrugMaps();
+    renderNoiseStrip();
+    renderKoResolution();
+    renderGeometry();
+    renderPgx();
+    wireFeature('h', HERITAGE, S.lab.heritage || [], 'rescue');
+    wireFeature('p', PROTECTIVE, S.lab.protective || [], 'mimicry');
+  }).catch(function (e) {
+    setStatus('DATA MISSING', 'err');
+    el('h-chips').textContent = 'Recorded runs not found: ' + e.message;
+  });
+
+  fetch(API + '/api/status').then(function (r) { return r.json(); }).then(function (s) {
+    S.apiReady = s.state === 'ready' || s.state === 'idle';
+    setStatus(s.state === 'ready' ? 'MODEL LOADED'
+      : 'IDLE · ' + String(s.gpu_name || '').replace('NVIDIA GeForce ', ''),
+      s.state === 'ready' ? 'ready' : '');
+    ['h', 'p'].forEach(function (p) {
+      var b = el(p + '-run'); if (b && S.apiReady) { b.disabled = false; }
+    });
+  }).catch(function () {
+    setStatus('API OFFLINE', '');
+    ['h', 'p'].forEach(function (p) {
+      el(p + '-runhint').textContent =
+        'The GPU API is not running, so the live button stays off. Everything on this page ' +
+        'comes from recorded runs and needs no GPU.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
